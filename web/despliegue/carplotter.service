@@ -1,0 +1,22 @@
+# /etc/systemd/system/carplotter.service
+[Unit]
+Description=Web de Carplotter
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/carplotter/web
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+# Si «which node» da otra ruta, cámbiala aquí.
+ExecStart=/usr/bin/node servidor.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

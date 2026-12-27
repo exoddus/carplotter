@@ -2,4 +2,6 @@
 /*
 !/.gitignore
 !/web/
+node_modules/
+dist/
 __pycache__/

@@ -1,5 +1,5 @@
 // w: ancho del dibujo en mm a escala 1:20, para que los coches guarden su tamaño real entre ellos.
-// Coche nuevo: sus láminas en img/ (<clave>_1..6.svg y <clave>_lat.svg) y una línea aquí.
+// Coche nuevo: sus láminas en public/img/ (<clave>_1..6.svg y <clave>_lat.svg) y una línea aquí.
 const COCHES = {
   gt3: { marca: 'Porsche', modelo: '911 GT3 RS', anio: '2022', w: 231.1 },
   delta: { marca: 'Lancia', modelo: 'Delta HF Integrale', anio: '1992', w: 197.1 },
@@ -19,7 +19,7 @@ const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 1, 0], ['127', 0, 1], ['g
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
-const lamina = (k, f) => `img/${k}_${f + 1}.svg`;
+const lamina = (k, f) => `/img/${k}_${f + 1}.svg`;
 const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar: plano completo
 
 // Pared
@@ -32,7 +32,7 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // Elegir coche, formato y papel
-$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i><img src="img/${k}_lat.svg" alt="" style="width: ${(COCHES[k].w / 2.4).toFixed(1)}%"></i><span>${nombre(k)}</span></button>`).join('');
+$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i><img src="/img/${k}_lat.svg" alt="" style="width: ${(COCHES[k].w / 2.4).toFixed(1)}%"></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
 // Las flechas de los coches se apagan al llegar a cada extremo
 const tiraCoches = $('#coches'), [antes, despues] = $$('[data-mueve=coches]');
