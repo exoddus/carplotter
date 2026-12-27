@@ -15,6 +15,13 @@ C={
  '127':dict(gen=S+'01_general.svg',det=S+'03_detalles_zaga.svg',rued=(87,221.7,53.5),llanta=36,
    L=(42,221.8,39.6,106.22),F=(320.4,396.9,39.6,106.22),R=(320.4,396.9,145.3,211.94),P=(42,221.8,149.2,225.7),dl=648,b=2225,l=3595,h=1330,n='Seat 127',a='1972',t=['4 cilindros','903 cm³','47 CV']),
 }
+def trazo(g,w,ancho,suelo):
+    # En pantalla el trazo real se queda en décimas de píxel y se ve gris y borroso: se le pone un mínimo en píxeles.
+    # non-scaling-stroke mide en píxeles; 100vw es el ancho al que se muestra la lámina, así que w/ancho*100vw es el grosor real.
+    # El mínimo baja con la lámina (suelo, en vw) para no empastar las miniaturas.
+    px,r={'G':(.82,2.2),'M':(.54,1.45),'F':(.36,1)}[g]
+    return 'stroke-width="%g" style="vector-effect:non-scaling-stroke;stroke-width:max(%.4gvw,min(%spx,%.3gvw))"'%(w,w/ancho*100,('%g'%px).lstrip('0'),suelo*r)
+SUELO=lambda n: .28 if n.endswith('_lat') else .16 if n.endswith('_5') else .2
 def carga(f):
     s=open(f,encoding='utf-8').read(); out=[];txt=[]
     for gid,body in re.findall(r'<g id="(\w)\w+_\d+"[^>]*>(.*?)</g>',s,re.S):
@@ -61,7 +68,7 @@ class H:
     def save(s,n,k=1):
         o='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" width="%g" height="%g">'%(s.w,s.h,s.w*4,s.h*4)
         for g in 'GMF':
-            if s.d[g]: o+='<path d="%s" fill="none" stroke="#000" stroke-width="%g" stroke-linecap="round" stroke-linejoin="round"/>'%(''.join(s.d[g]),W[g]*k)
+            if s.d[g]: o+='<path d="%s" fill="none" stroke="#000" %s stroke-linecap="round" stroke-linejoin="round"/>'%(''.join(s.d[g]),trazo(g,W[g]*k,s.w,SUELO(n)))
         if s.t: o+='<path d="%s" fill="#000"/>'%''.join(s.t)
         o+='</svg>'; f=OUT+n+'.svg'; open(f,'w').write(o); print(n,len(o)//1024,'KB')
 def esc(k,ox,oy,x,y,giro=False):
