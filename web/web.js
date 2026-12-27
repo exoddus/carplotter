@@ -73,9 +73,9 @@ $('#pedir-este').addEventListener('click', () => {
 const visor = $('#visor'), fotos = $$('#fotos button'); let foto = 0;
 const muestra = (i) => {
   foto = (i + fotos.length) % fotos.length; const o = fotos[foto].firstChild, d = visor.querySelector('img');
-  d.src = o.src; d.alt = o.alt; visor.querySelector('span').textContent = fotos[foto].nextElementSibling.textContent;
+  d.src = o.src; d.alt = o.alt;
 };
-fotos.forEach((b, i) => { b.setAttribute('aria-label', 'Ampliar: ' + b.nextElementSibling.textContent); b.addEventListener('click', () => { muestra(i); visor.showModal(); }); });
+fotos.forEach((b, i) => { b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt); b.addEventListener('click', () => { muestra(i); visor.showModal(); }); });
 $$('[data-pasa]').forEach((b) => b.addEventListener('click', () => muestra(foto + +b.dataset.pasa)));
 visor.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') muestra(foto - 1); if (e.key === 'ArrowRight') muestra(foto + 1); });
 $('[data-cierra]').addEventListener('click', () => visor.close());
