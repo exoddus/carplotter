@@ -14,16 +14,14 @@
 <body>
 <div class="s">
 <div class="pared">
-<header class="cab"><a href="#sala" style="font-weight: 600">Carplotter</a><nav aria-label="Principal"><a href="#formatos">Formatos</a><a href="#pedir">Pedir uno</a></nav></header>
-<div class="movil"><h1>Planos de coches hechos con un pen plotter</h1><p style="color: #4b5053; margin-top: 12px">Busca y pide entre los modelos ya hechos o pídeme el tuyo. En A3 y A4, con o sin marco. Pasa y mira.</p></div>
-<div id="sala" class="paseo" tabindex="0" role="region" aria-label="Pared con los cuadros, se recorre de lado">
-<div class="ancho" style="width: 390px"><h1>Planos de coches hechos con un pen plotter</h1><p style="color: #4b5053; margin-top: 20px">Busca y pide entre los modelos ya hechos o pídeme el tuyo. En A3 y A4, con o sin marco. Pasa y mira.</p></div>
-<div class="obra"><div class="marco h" style="aspect-ratio: 420 / 297; display: grid; place-items: center; text-align: center; padding: 20px"><div style="display: grid; gap: 18px; justify-items: center"><h2>Pide el tuyo</h2><a class="negro" href="#pedir">Pedirlo</a></div></div></div>
+<header class="cab"><a href="#portada" style="font-weight: 600">Carplotter</a><nav aria-label="Principal"><a href="#formatos">Formatos</a><a href="#pedir">Pedir uno</a></nav></header>
+<div id="portada" class="portada">
+<div class="texto"><h1>Planos de coches hechos con un pen plotter</h1><p>Busca y pide entre los modelos ya hechos o pídeme el tuyo. En A3 y A4, con o sin marco.</p><a class="negro" href="#pedir">Pide el tuyo</a></div>
+<div id="cuadros" class="cuadros"></div>
 </div>
-<div class="flechas botones"><button type="button" aria-label="Cuadro anterior" data-mueve="sala" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Cuadro siguiente" data-mueve="sala" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div>
 
 <section id="formatos" class="elige-coche">
-<div class="tira-cab"><h2>Modelos disponibles</h2><div class="botones"><button type="button" aria-label="Coches anteriores" data-mueve="coches" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Más coches" data-mueve="coches" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div></div>
+<div class="tira-cab"><h2>Modelos disponibles</h2></div>
 <div id="coches" class="coches" role="group" aria-label="Coche"></div>
 </section>
 </div>

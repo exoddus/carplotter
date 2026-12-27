@@ -14,8 +14,8 @@ const FORMATOS = [
   ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
 ];
 const VERTICAL = [2, 3, 5];
-// Los cuadros de la pared: coche, formato, papel azul
-const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 1, 0], ['127', 0, 1], ['golf', 5, 0], ['s60r', 4, 1], ['delta', 3, 0], ['gt3', 5, 1], ['127', 2, 0], ['golf', 1, 1]];
+// Los cuadros de la pared: coche, formato, papel azul. El hueco es fijo: uno grande, uno apaisado y dos verticales.
+const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
@@ -24,13 +24,9 @@ const lamina = (k, f) => `/img/${k}_${f + 1}.svg${V}`;
 const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar: plano completo
 
 // Pared
-$('#sala').lastElementChild.insertAdjacentHTML('beforebegin', PARED.map(([k, f, a], i) => `<figure class="obra"><button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco ${VERTICAL.includes(f) ? 'v' : 'h'}${a ? ' az' : ''}" style="aspect-ratio: ${VERTICAL.includes(f) ? '297 / 420' : '420 / 297'}"><img src="${lamina(k, f)}" alt="Plano enmarcado de un ${nombre(k)}, formato ${FORMATOS[f][0].toLowerCase()}"${i > 1 ? ' loading="lazy"' : ''}></button><figcaption class="cart"><b>${nombre(k)}</b>${COCHES[k].anio}<br>${FORMATOS[f][0]}<br>Papel ${a ? 'azul' : 'blanco'}</figcaption></figure>`).join(''));
-// En móvil el navegador ya se ha anclado al último cuadro, el único que había en el HTML: se vuelve al primero.
-$('#sala').scrollLeft = 0;
-// En móvil no hay flechas: la pared se corre un poco y vuelve, una vez, si nadie la ha tocado aún (la animación está en el CSS)
-setTimeout(() => { const s = $('#sala'); if (s.scrollLeft < 2) s.classList.add('empuje'); }, 1000);
+$('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco${a ? ' az' : ''}"><img src="${lamina(k, f)}" alt=""></button>`).join('');
 
-// Flechas de las tres tiras
+// Flechas de las fotos
 $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
   const p = document.getElementById(b.dataset.mueve);
   p.scrollBy({ left: b.dataset.d * p.clientWidth * .62, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -39,10 +35,6 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 // Elegir coche, formato y papel
 $('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="/img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
-// Las flechas de los coches se apagan al llegar a cada extremo
-const tiraCoches = $('#coches'), [antes, despues] = $$('[data-mueve=coches]');
-const topes = () => { antes.disabled = tiraCoches.scrollLeft < 2; despues.disabled = tiraCoches.scrollLeft > tiraCoches.scrollWidth - tiraCoches.clientWidth - 2; };
-tiraCoches.addEventListener('scroll', topes, { passive: true }); addEventListener('resize', topes); topes();
 const campos = $('#ficha').elements;
 function pinta() {
   const { coche: k, formato: f, azul } = sel, v = VERTICAL.includes(f), marca = (b, on) => b.setAttribute('aria-pressed', on);
@@ -78,7 +70,7 @@ $('#pedir-este').addEventListener('click', () => {
 // Cada pieza: src, alt, texto, r (proporción), plano, azul y origen (el botón que recupera el foco al cerrar)
 const visor = $('#visor'), lienzo = $('#lienzo'), hoja = lienzo.firstChild, imagen = hoja.firstChild, acercar = $('[data-acerca]');
 let piezas = [], pieza = 0;
-const plano = (k, f, azul, origen) => ({ src: lamina(k, f), alt: `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`, texto: `${nombre(k)}. ${FORMATOS[f][0]}`, r: VERTICAL.includes(f) ? 297 / 420 : 420 / 297, plano: true, azul, origen });
+const plano = (k, f, azul, origen) => ({ src: lamina(k, f), alt: `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`, texto: `${nombre(k)}, ${COCHES[k].anio}. ${FORMATOS[f][0]}, papel ${azul ? 'azul' : 'blanco'}`, r: VERTICAL.includes(f) ? 297 / 420 : 420 / 297, plano: true, azul, origen });
 // Acerca o aleja dejando en el centro el punto (x, y) de la pantalla; sin punto, el centro de la hoja
 function zoom(si, x, y) {
   const a = hoja.getBoundingClientRect(), fx = x === undefined ? .5 : (x - a.left) / a.width, fy = y === undefined ? .5 : (y - a.top) / a.height;
