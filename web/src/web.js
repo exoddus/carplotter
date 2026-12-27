@@ -37,7 +37,7 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // Elegir coche, formato y papel
-$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i><img src="/img/${k}_lat.svg${V}" alt="" style="width: ${(COCHES[k].w / 2.4).toFixed(1)}%"></i><span>${nombre(k)}</span></button>`).join('');
+$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.4).toFixed(1)}%"><img src="/img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
 // Las flechas de los coches se apagan al llegar a cada extremo
 const tiraCoches = $('#coches'), [antes, despues] = $$('[data-mueve=coches]');
