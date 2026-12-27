@@ -23,7 +23,9 @@ const lamina = (k, f) => `/img/${k}_${f + 1}.svg`;
 const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar: plano completo
 
 // Pared
-$('#sala').lastElementChild.insertAdjacentHTML('beforebegin', PARED.map(([k, f, a], i) => `<figure class="obra"><div class="marco ${VERTICAL.includes(f) ? 'v' : 'h'}${a ? ' az' : ''}" style="aspect-ratio: ${VERTICAL.includes(f) ? '297 / 420' : '420 / 297'}"><img src="${lamina(k, f)}" alt="Plano enmarcado de un ${nombre(k)}, formato ${FORMATOS[f][0].toLowerCase()}"${i > 1 ? ' loading="lazy"' : ''}></div><figcaption class="cart"><b>${nombre(k)}</b>${COCHES[k].anio}<br>${FORMATOS[f][0]}<br>Papel ${a ? 'azul' : 'blanco'}</figcaption></figure>`).join(''));
+$('#sala').lastElementChild.insertAdjacentHTML('beforebegin', PARED.map(([k, f, a], i) => `<figure class="obra"><button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco ${VERTICAL.includes(f) ? 'v' : 'h'}${a ? ' az' : ''}" style="aspect-ratio: ${VERTICAL.includes(f) ? '297 / 420' : '420 / 297'}"><img src="${lamina(k, f)}" alt="Plano enmarcado de un ${nombre(k)}, formato ${FORMATOS[f][0].toLowerCase()}"${i > 1 ? ' loading="lazy"' : ''}></button><figcaption class="cart"><b>${nombre(k)}</b>${COCHES[k].anio}<br>${FORMATOS[f][0]}<br>Papel ${a ? 'azul' : 'blanco'}</figcaption></figure>`).join(''));
+// En móvil el navegador ya se ha anclado al último cuadro, el único que había en el HTML: se vuelve al primero.
+$('#sala').scrollLeft = 0;
 
 // Flechas de las tres tiras
 $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
@@ -47,7 +49,7 @@ function pinta() {
   $$('[data-papel]').forEach((b) => marca(b, (b.dataset.papel === 'a') === azul));
   const c = $('#cuadro'), img = c.firstChild;
   c.classList.toggle('az', azul); c.style.width = v ? 'min(480px, 78%)' : '100%'; c.style.aspectRatio = v ? '297 / 420' : '420 / 297';
-  pon(img, lamina(k, f)); img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`;
+  pon(img, lamina(k, f)); img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`; c.setAttribute('aria-label', 'Ampliar: ' + img.alt);
   $('#texto-formato').textContent = FORMATOS[f][1];
   campos.formato.value = f; campos.papel.value = azul ? 'a' : 'b';
   pintaHueco();
@@ -69,17 +71,54 @@ $('#pedir-este').addEventListener('click', () => {
   const c = COCHES[sel.coche]; campos.marca.value = c.marca; campos.modelo.value = c.modelo; campos.anio.value = c.anio; pintaHueco();
 });
 
-// Fotos ampliadas (Escape cierra: lo hace <dialog>)
-const visor = $('#visor'), fotos = $$('#fotos button'); let foto = 0;
-const muestra = (i) => {
-  foto = (i + fotos.length) % fotos.length; const o = fotos[foto].firstChild, d = visor.querySelector('img');
-  d.src = o.src; d.alt = o.alt;
-};
-fotos.forEach((b, i) => { b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt); b.addEventListener('click', () => { muestra(i); visor.showModal(); }); });
-$$('[data-pasa]').forEach((b) => b.addEventListener('click', () => muestra(foto + +b.dataset.pasa)));
-visor.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') muestra(foto - 1); if (e.key === 'ArrowRight') muestra(foto + 1); });
+// Visor a pantalla completa para los cuadros de la pared, el cuadro elegido y las fotos (Escape cierra: lo hace <dialog>)
+// Cada pieza: src, alt, texto, r (proporción), plano, azul y origen (el botón que recupera el foco al cerrar)
+const visor = $('#visor'), lienzo = $('#lienzo'), hoja = lienzo.firstChild, imagen = hoja.firstChild, acercar = $('[data-acerca]');
+let piezas = [], pieza = 0;
+const plano = (k, f, azul, origen) => ({ src: lamina(k, f), alt: `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`, texto: `${nombre(k)}. ${FORMATOS[f][0]}`, r: VERTICAL.includes(f) ? 297 / 420 : 420 / 297, plano: true, azul, origen });
+// Acerca o aleja dejando en el centro el punto (x, y) de la pantalla; sin punto, el centro de la hoja
+function zoom(si, x, y) {
+  const a = hoja.getBoundingClientRect(), fx = x === undefined ? .5 : (x - a.left) / a.width, fy = y === undefined ? .5 : (y - a.top) / a.height;
+  // Los planos son vectores y aguantan lo que haga falta; las fotos, no
+  hoja.style.setProperty('--z', si ? (piezas[pieza].plano ? Math.max(2.5, 1600 / a.width) : 2) : 1);
+  lienzo.classList.toggle('cerca-ya', si); acercar.setAttribute('aria-pressed', si);
+  const b = hoja.getBoundingClientRect(), l = lienzo.getBoundingClientRect();
+  lienzo.scrollBy({ left: b.left + fx * b.width - l.left - l.width / 2, top: b.top + fy * b.height - l.top - l.height / 2, behavior: 'instant' });
+}
+const cerca = () => lienzo.classList.contains('cerca-ya');
+function muestra(i) {
+  pieza = (i + piezas.length) % piezas.length; const o = piezas[pieza];
+  if (cerca()) zoom(false);
+  hoja.style.setProperty('--r', o.r); hoja.className = 'hoja' + (o.plano ? ' plano' : '') + (o.azul ? ' az' : '');
+  imagen.src = o.src; imagen.alt = o.alt; $('#visor-texto').textContent = o.texto || '';
+}
+const abre = (lista, i) => { piezas = lista; visor.showModal(); muestra(i); };
+imagen.addEventListener('load', () => hoja.style.setProperty('--r', imagen.naturalWidth / imagen.naturalHeight));
+
+const obras = $$('[data-obra]'), fotos = $$('#fotos button');
+obras.forEach((b, i) => b.addEventListener('click', () => abre(PARED.map(([k, f, a], n) => plano(k, f, !!a, obras[n])), i)));
+$('#cuadro').addEventListener('click', (e) => abre(FORMATOS.map((_, f) => plano(sel.coche, f, sel.azul, e.currentTarget)), sel.formato));
+fotos.forEach((b, i) => {
+  b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt);
+  b.addEventListener('click', () => abre(fotos.map((o) => { const m = o.firstChild; return { src: m.src, alt: m.alt, r: m.naturalWidth / m.naturalHeight || 1.25, origen: o }; }), i));
+});
+$$('[data-pasa]').forEach((b) => b.addEventListener('click', () => muestra(pieza + +b.dataset.pasa)));
+acercar.addEventListener('click', () => zoom(!cerca()));
+// Con el dedo se desplaza solo; con el ratón, arrastrando. Un arrastre no cuenta como clic.
+let arrastre = 0;
+lienzo.addEventListener('pointerdown', () => { arrastre = 0; });
+lienzo.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || !(e.buttons & 1)) return;
+  arrastre += Math.abs(e.movementX) + Math.abs(e.movementY);
+  if (cerca()) lienzo.scrollBy({ left: -e.movementX, top: -e.movementY, behavior: 'instant' });
+});
+hoja.addEventListener('click', (e) => { if (arrastre < 6) zoom(!cerca(), e.clientX, e.clientY); });
+visor.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+  if (cerca()) { e.preventDefault(); lienzo.scrollBy({ left: d[0] * 120, top: d[1] * 120 }); } else if (d[0]) muestra(pieza + d[0]);
+});
 $('[data-cierra]').addEventListener('click', () => visor.close());
-visor.addEventListener('close', () => fotos[foto].focus());
+visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(); });
 
 // Pedido: no hay servidor; abre WhatsApp o el correo con todo escrito y lo envía la persona
 $('#ficha').addEventListener('input', (e) => {
