@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carplotter: planos de coches dibujados con plotter</title>
+<meta name="description" content="Dibujo planos de coches con un plotter. En A3 y A4, con o sin marco. Pídeme el tuyo.">
+<meta name="theme-color" content="#e9eaea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' fill='%230d3b80' stroke='%23191a1b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&amp;display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="s">
+<div class="pared">
+<header class="cab"><a href="#sala" style="font-weight: 600">Carplotter</a><nav aria-label="Principal"><a href="#formatos">Formatos</a><a href="#pedir">Pedir uno</a></nav></header>
+<div class="movil"><h1>Dibujo planos de coches con un plotter</h1><p style="color: #4b5053; margin-top: 12px">En A3 y A4, con o sin marco. Pasa y mira.</p></div>
+<div id="sala" class="paseo" tabindex="0" role="region" aria-label="Pared con los cuadros, se recorre de lado">
+<div class="ancho" style="width: 390px"><h1>Dibujo planos de coches con un plotter</h1><p style="color: #4b5053; margin-top: 20px">En A3 y A4, con o sin marco. Pasa y mira.</p></div>
+<div class="obra"><div class="marco h" style="aspect-ratio: 420 / 297; display: grid; place-items: center; text-align: center; padding: 20px"><div style="display: grid; gap: 18px; justify-items: center"><h2>Aquí va el tuyo</h2><a class="negro" href="#pedir">Pedirlo</a></div></div></div>
+</div>
+<div class="flechas"><button type="button" aria-label="Cuadro anterior" data-mueve="sala" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Cuadro siguiente" data-mueve="sala" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div>
+</div>
+
+<section id="formatos" class="elige-coche">
+<div class="tira-cab"><h2>Elige un coche</h2><div class="botones"><button type="button" aria-label="Coches anteriores" data-mueve="coches" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Más coches" data-mueve="coches" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div></div>
+<div id="coches" class="coches" role="group" aria-label="Coche"></div>
+</section>
+<section class="seccion" style="padding-top: clamp(48px, 5vw, 76px)">
+<div class="elige">
+<div style="min-height: 700px; display: grid; place-items: center"><div id="cuadro" class="marco"><img alt=""></div></div>
+<div style="display: grid; gap: 38px">
+<div style="display: grid; gap: 22px"><h2>Distintos diseños y combinaciones</h2>
+<div id="vistas" class="vistas" role="group" aria-label="Formato"></div>
+<p id="texto-formato" style="color: #5b6063; min-height: 1.5em" aria-live="polite"></p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: start">
+<div><p style="font-weight: 600">Papel</p><div class="lista" role="group" aria-label="Papel"><button type="button" style="font-size: 17px" data-papel="b">Blanco</button><button type="button" style="font-size: 17px" data-papel="a">Azul</button></div></div>
+</div>
+<div><a id="pedir-este" class="negro" href="#pedir">Pedir este</a></div>
+</div>
+</div>
+</section>
+
+<section class="cerca" aria-label="Detalle del dibujo"><img src="img/gt3_lat.svg" alt="Detalle ampliado de un plano: la rueda y el paso de rueda delantero, hechos solo con líneas blancas sobre azul"></section>
+<div style="padding: 22px clamp(20px, 5vw, 80px)"><p style="max-width: 34em">De cerca solo hay líneas. El plotter las traza una a una.</p></div>
+
+<section style="padding-block: clamp(80px, 9vw, 130px)">
+<div class="tira-cab"><h2>Así quedan puestos</h2><div class="botones"><button type="button" aria-label="Foto anterior" data-mueve="fotos" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Foto siguiente" data-mueve="fotos" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div></div>
+<p class="tira-txt">Cada pieza está hecha bajo pedido con papel y tinta de calidad en una pen plotter desde España. Diseños disponibles en A3 y A4, con o sin marco.</p>
+<div id="fotos" class="tira" tabindex="0" role="region" aria-label="Fotos de los cuadros colgados">
+<figure><button type="button"><img src="img/garaje.webp" alt="Seis planos enmarcados en la pared blanca de un garaje, detrás de un deportivo blanco" style="aspect-ratio: 16 / 9" loading="lazy"></button><figcaption>En un garaje, varios juntos</figcaption></figure>
+<figure><button type="button"><img src="img/salon.webp" alt="Plano azul con marco apoyado en una cómoda de madera, junto a un jarrón con flores" style="aspect-ratio: 5 / 4" loading="lazy"></button><figcaption>En el salón, sin colgarlo</figcaption></figure>
+<figure><button type="button"><img src="img/juegos.webp" alt="Tres planos enmarcados sobre un escritorio con ordenador" style="aspect-ratio: 5 / 4" loading="lazy"></button><figcaption>Encima del escritorio</figcaption></figure>
+</div>
+</section>
+<dialog id="visor" class="visor" aria-label="Foto ampliada">
+<img alt="">
+<div class="visor-pie"><span></span><div class="botones"><button type="button" aria-label="Foto anterior" data-pasa="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Foto siguiente" data-pasa="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button><button type="button" aria-label="Cerrar" data-cierra autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div></div>
+</dialog>
+
+<section class="seccion" style="padding-top: 0">
+<div class="pasos">
+<div><div style="width: 100%; aspect-ratio: 4 / 3; background: #dcdedf; display: grid; place-items: center; text-align: center; padding: 16px">Vídeo del modelo 3D</div><p>Primero modelo el coche en 3D.</p></div>
+<div><div style="width: 100%; aspect-ratio: 4 / 3; background: #dcdedf; display: grid; place-items: center; text-align: center; padding: 16px">Vídeo del plotter</div><p>Después lo dibuja el plotter.</p></div>
+<div><div style="width: 100%; aspect-ratio: 4 / 3; background: #dcdedf; display: grid; place-items: center; text-align: center; padding: 16px">Vídeo del enmarcado</div><p>Y, si quieres, lo enmarco.</p></div>
+</div>
+</section>
+
+<section id="pedir" class="pared final">
+<div id="hueco" class="marco hueco"><p style="font-size: clamp(22px, 2.6vw, 36px); line-height: 1.15; font-weight: 500; overflow-wrap: anywhere"><span id="hueco-coche">Tu coche</span><br><span id="hueco-anio" style="opacity: .75">Su año</span></p></div>
+<form id="ficha" class="ficha">
+<p style="color: #1a1c1d">Puedes pedirme un modelo concreto. Si no estás seguro/a, mándame una foto y lo vemos.</p>
+<div class="par gordo"><label for="marca">Marca<input id="marca" name="marca"></label><label for="modelo">Modelo<input id="modelo" name="modelo"></label></div>
+<div class="par"><label for="version">Versión<input id="version" name="version"></label><label for="anio">Año<input id="anio" name="anio" inputmode="numeric"></label>
+<label for="formato">Formato<select id="formato" name="formato"><option value="0">Perfil</option><option value="1">Perfil con medidas</option><option value="2">Desde arriba</option><option value="3">Delante y detrás</option><option value="4">Plano completo</option><option value="5">La rueda</option></select></label>
+<label for="papel">Papel<select id="papel" name="papel"><option value="b">Blanco</option><option value="a">Azul</option></select></label>
+<label for="tamano">Tamaño<select id="tamano" name="tamano"><option value="A3">A3</option><option value="A4">A4</option></select></label>
+<label for="marco">Marco<select id="marco" name="marco"><option value="con">Con marco</option><option value="sin">Sin marco</option></select></label></div>
+<label for="notas">Comentarios<textarea id="notas" name="notas" rows="1"></textarea></label>
+<div class="par"><label for="nombre">Tu nombre<input id="nombre" name="nombre" autocomplete="name"></label><label for="contacto">Teléfono o correo<input id="contacto" name="contacto"></label></div>
+<p>¿Tienes fotos del coche? Me las mandas después, en el mismo chat o correo.</p>
+<p style="color: #1a1c1d">[PRECIO], <span id="resumen">A3 con marco</span></p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><button class="negro" type="submit" value="whatsapp">Pedirlo por WhatsApp</button><button class="enlace" type="submit" value="correo">O por correo</button></div>
+<p role="status" id="aviso"></p>
+</form>
+<footer class="suelo"><strong style="margin-right: auto; font-weight: 600">Carplotter</strong><a href="https://wa.me/34614700294">WhatsApp 614 700 294</a><a href="mailto:info@carplotter.com">info@carplotter.com</a><a href="https://instagram.com/carplotter">@carplotter</a></footer>
+</section>
+</div>
+<script src="web.js"></script>
+</body>
+</html>

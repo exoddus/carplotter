@@ -1,0 +1,5 @@
+# El repositorio es público: solo se sube la web.
+/*
+!/.gitignore
+!/web/
+__pycache__/
