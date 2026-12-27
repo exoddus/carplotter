@@ -15,7 +15,7 @@ const FORMATOS = [
 ];
 const VERTICAL = [2, 3, 5];
 // Los cuadros de la pared: coche, formato, papel azul
-const PARED = [['gt3', 0, 0], ['delta', 3, 1], ['850', 1, 0], ['127', 0, 1], ['golf', 5, 0], ['s60r', 4, 1], ['delta', 0, 0], ['gt3', 5, 1], ['127', 2, 0], ['golf', 1, 1]];
+const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 1, 0], ['127', 0, 1], ['golf', 5, 0], ['s60r', 4, 1], ['delta', 3, 0], ['gt3', 5, 1], ['127', 2, 0], ['golf', 1, 1]];
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
