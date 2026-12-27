@@ -19,7 +19,8 @@ const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 1, 0], ['127', 0, 1], ['g
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
-const lamina = (k, f) => `/img/${k}_${f + 1}.svg`;
+const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
+const lamina = (k, f) => `/img/${k}_${f + 1}.svg${V}`;
 const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar: plano completo
 
 // Pared
@@ -34,7 +35,7 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // Elegir coche, formato y papel
-$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i><img src="/img/${k}_lat.svg" alt="" style="width: ${(COCHES[k].w / 2.4).toFixed(1)}%"></i><span>${nombre(k)}</span></button>`).join('');
+$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i><img src="/img/${k}_lat.svg${V}" alt="" style="width: ${(COCHES[k].w / 2.4).toFixed(1)}%"></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
 // Las flechas de los coches se apagan al llegar a cada extremo
 const tiraCoches = $('#coches'), [antes, despues] = $$('[data-mueve=coches]');
