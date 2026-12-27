@@ -8,7 +8,7 @@ W={'G':.8,'M':.42,'F':.24}
 D=PL+'Lancia Delta HF Integrale Grupo A 1992/planos/'; G=PL+'Volkswagen Golf R32 Mk4/planos/'; S=PL+'Seat 127 1972/planos/'
 # L, F, R, P: ventana de cada vista en la lámina general (x0, x1, y0, y1). rued: centro y radio del neumático en la de detalles; llanta: radio de la llanta.
 C={
- 'delta':dict(gen=D+'01_general.svg',det=D+'02_detalles_1.svg',rued=(89.6,215.4,58.8),llanta=43,
+ 'delta':dict(gen=D+'01_general.svg',det=D+'02_detalles_1.svg',rued=(89.6,215.4,58.8),llanta=43,varilla=[(190.22,44.87),(190.22,185.03),(350.78,44.87),(350.78,153.59)],
    L=(42,237.1,41.9,112.17),F=(304.6,396.9,41.9,112.17),R=(304.6,396.9,153.6,223.84),P=(42,237.1,138.9,231.1),dl=764,b=2480,l=3900,h=1405,n='Lancia Delta HF Integrale',a='1992',t=['4 cil. turbo, 16 v','1.995 cm³','330 CV']),
  'golf':dict(gen=G+'01_general.svg',det=G+'03_detalles_2.svg',rued=(97.9,94.3,64),llanta=48,antena=[(41,251,43.1,115),(298,397,43.1,115),(298,397,156.8,229)],
    L=(41.4,250.9,43.1,114.19),F=(298.6,396.9,43.1,114.19),R=(298.6,396.9,156.8,227.87),P=(41.4,250.9,139.6,237.8),dl=872,b=2511,l=4176,h=1419,n='Volkswagen Golf R32',a='2002',t=['VR6, 24 válvulas','3.189 cm³','241 CV']),
@@ -117,7 +117,9 @@ for id,c in C.items():
     fw=c['F'][1]-c['F'][0]; k=175/fw; h=H(297,420); mx=fx
     h.add(fr,esc(k,mx,c['F'][3],148.5,172)); h.li('M',(45,172),(252,172)); h.add(re_,esc(k,mx,c['R'][3],148.5,328)); h.li('M',(45,328),(252,328)); h.tx(45,372,n,10); h.tx(252,372,a,10,'end'); h.save(id+'_4')
     # 5 completo
-    h=H(420,297); h.add(ENT,lambda p:p)
+    h=H(420,297); vr=c.get('varilla',[])  # antena suelta: trazos finos que arrancan en esos puntos
+    es=[g=='F' and len(p)<4 and any(np.abs(p[0]-v).max()<.02 and np.ptp(p,axis=0).max()>11 for v in vr) for g,p,_,_ in ENT]; print('varilla',sum(es),'de',len(vr))
+    h.add([q for q,e in zip(ENT,es) if not e],lambda p:p)
     for A,t in T:
         m=re.search(r'rotate\((-?[\d.]+)',A.get('transform','')); t=t.replace('&amp;','&')
         h.tx(float(A['x']),float(A['y']),t,float(A['font-size']),A.get('text-anchor','start'),float(m[1]) if m else 0,FB if A.get('font-weight')=='bold' else FA)
