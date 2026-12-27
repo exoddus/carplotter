@@ -27,6 +27,8 @@ const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar:
 $('#sala').lastElementChild.insertAdjacentHTML('beforebegin', PARED.map(([k, f, a], i) => `<figure class="obra"><button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco ${VERTICAL.includes(f) ? 'v' : 'h'}${a ? ' az' : ''}" style="aspect-ratio: ${VERTICAL.includes(f) ? '297 / 420' : '420 / 297'}"><img src="${lamina(k, f)}" alt="Plano enmarcado de un ${nombre(k)}, formato ${FORMATOS[f][0].toLowerCase()}"${i > 1 ? ' loading="lazy"' : ''}></button><figcaption class="cart"><b>${nombre(k)}</b>${COCHES[k].anio}<br>${FORMATOS[f][0]}<br>Papel ${a ? 'azul' : 'blanco'}</figcaption></figure>`).join(''));
 // En móvil el navegador ya se ha anclado al último cuadro, el único que había en el HTML: se vuelve al primero.
 $('#sala').scrollLeft = 0;
+// En móvil no hay flechas: la pared se corre un poco y vuelve, una vez, si nadie la ha tocado aún (la animación está en el CSS)
+setTimeout(() => { const s = $('#sala'); if (s.scrollLeft < 2) s.classList.add('empuje'); }, 1000);
 
 // Flechas de las tres tiras
 $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
