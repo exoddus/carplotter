@@ -9,7 +9,14 @@ Vite compila la página en `dist/` y un servidor Node pequeño (Express) la sirv
 | `npm run build` | Compila en `dist/` |
 | `npm start` | Sirve `dist/` en `http://127.0.0.1:3000` |
 
-`npm start` lee dos variables: `PORT` (3000) y `HOST` (127.0.0.1, solo accesible desde el propio servidor).
+`npm start` lee estas variables:
+
+- `PORT` (3000) y `HOST` (127.0.0.1, solo accesible desde el propio servidor).
+- `WEBSTATS_URL` (`http://127.0.0.1:3400`): adónde van los eventos de uso; `off` los apaga.
+- `DOMINIO` (`cars.drawnbypen.com`): dominio de la web. Los eventos que llegan desde otro cuentan como pruebas.
+
+Los eventos de uso (`src/uso.js` → `POST /api/track`) dicen qué se elige, se amplía y se pide. No usan cookies ni
+incluyen nada de lo que se escribe en la ficha.
 
 - `index.html`: la página.
 - `src/`: estilos y código.
