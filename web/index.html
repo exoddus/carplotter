@@ -35,6 +35,7 @@
 <p id="texto-formato" style="color: #5b6063; min-height: 1.5em" aria-live="polite"></p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: start">
 <div><p style="font-weight: 600">Papel</p><div class="lista" role="group" aria-label="Papel"><button type="button" style="font-size: 17px" data-papel="b">Blanco</button><button type="button" style="font-size: 17px" data-papel="a">Azul</button></div></div>
+<div><p style="font-weight: 600">Marco</p><div class="lista" role="group" aria-label="Marco"><button type="button" style="font-size: 17px" data-tipo="negro">Negro</button><button type="button" style="font-size: 17px" data-tipo="oscura">Madera oscura</button><button type="button" style="font-size: 17px" data-tipo="clara">Madera clara</button><button type="button" style="font-size: 17px" data-tipo="sin">Sin marco</button></div></div>
 </div>
 <div><a id="pedir-este" class="negro" href="#pedir">Pedir este</a></div>
 </div>
@@ -75,11 +76,11 @@
 <label for="formato">Formato<select id="formato" name="formato"><option value="0">Perfil</option><option value="1">Perfil con medidas</option><option value="2">Desde arriba</option><option value="3">Delante y detrás</option><option value="4">Plano completo</option><option value="5">La rueda</option></select></label>
 <label for="papel">Papel<select id="papel" name="papel"><option value="b">Blanco</option><option value="a">Azul</option></select></label>
 <label for="tamano">Tamaño<select id="tamano" name="tamano"><option value="A3">A3</option><option value="A4">A4</option></select></label>
-<label for="marco">Marco<select id="marco" name="marco"><option value="con">Con marco</option><option value="sin">Sin marco</option></select></label></div>
+<label for="marco">Marco<select id="marco" name="marco"><option value="negro">Negro</option><option value="oscura">Madera oscura</option><option value="clara">Madera clara</option><option value="sin">Sin marco</option></select></label></div>
 <label for="notas">Comentarios<textarea id="notas" name="notas" rows="1"></textarea></label>
 <div class="par"><label for="nombre">Tu nombre<input id="nombre" name="nombre" autocomplete="name"></label><label for="contacto">Teléfono o correo<input id="contacto" name="contacto"></label></div>
 <p>¿Tienes fotos del coche? Me las mandas después, en el mismo chat o correo.</p>
-<p style="color: #1a1c1d">[PRECIO], <span id="resumen">A3 con marco</span></p>
+<p style="color: #1a1c1d">[PRECIO], <span id="resumen">A3 con marco negro</span></p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><button class="negro" type="submit" value="whatsapp">Pedirlo por WhatsApp</button><button class="enlace" type="submit" value="correo">O por correo</button></div>
 <p role="status" id="aviso"></p>
 </form>

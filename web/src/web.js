@@ -14,6 +14,8 @@ const FORMATOS = [
   ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
 ];
 const VERTICAL = [2, 3, 5];
+// Marcos: cómo se dicen en el pedido. Su aspecto está en el CSS ([data-marco])
+const MARCOS = { negro: 'con marco negro', oscura: 'con marco de madera oscura', clara: 'con marco de madera clara', sin: 'sin marco' };
 // Los cuadros de la pared: coche, formato, papel azul. El hueco es fijo: uno grande, uno apaisado y dos verticales.
 const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
 
@@ -21,7 +23,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
 const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
 const lamina = (k, f) => `/img/${k}_${f + 1}.svg${V}`;
-const sel = { coche: 'gt3', formato: 4, azul: true }; // lo que se ve al entrar: plano completo
+const sel = { coche: 'gt3', formato: 4, azul: true, marco: 'negro' }; // lo que se ve al entrar: plano completo
 
 // Pared
 $('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco${a ? ' az' : ''}"><img src="${lamina(k, f)}" alt=""></button>`).join('');
@@ -32,7 +34,7 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
   p.scrollBy({ left: b.dataset.d * p.clientWidth * .62, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }));
 
-// Elegir coche, formato y papel
+// Elegir coche, formato, papel y marco
 $('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="/img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
 const campos = $('#ficha').elements;
@@ -42,24 +44,26 @@ function pinta() {
   $$('[data-coche]').forEach((b) => marca(b, b.dataset.coche === k));
   $$('[data-formato]').forEach((b, i) => { marca(b, i === f); b.firstChild.classList.toggle('az', azul); pon(b.querySelector('img'), lamina(k, i)); });
   $$('[data-papel]').forEach((b) => marca(b, (b.dataset.papel === 'a') === azul));
+  $$('[data-tipo]').forEach((b) => marca(b, b.dataset.tipo === sel.marco));
+  ['#vistas', '#cuadro', '#hueco'].forEach((s) => { $(s).dataset.marco = sel.marco; });
   const c = $('#cuadro'), img = c.firstChild;
   c.classList.toggle('az', azul); c.style.width = v ? 'min(480px, 78%)' : '100%'; c.style.aspectRatio = v ? '297 / 420' : '420 / 297';
   pon(img, lamina(k, f)); img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`; c.setAttribute('aria-label', 'Ampliar: ' + img.alt);
   $('#texto-formato').textContent = FORMATOS[f][1];
-  campos.formato.value = f; campos.papel.value = azul ? 'a' : 'b';
+  campos.formato.value = f; campos.papel.value = azul ? 'a' : 'b'; campos.marco.value = sel.marco;
   pintaHueco();
 }
 function pintaHueco() {
-  const h = $('#hueco'), t = campos.tamano.value, m = campos.marco.value;
-  h.className = 'marco hueco' + (VERTICAL.includes(sel.formato) ? ' vert' : '') + (sel.azul ? ' az' : '') + (m === 'sin' ? ' sin' : '') + (t === 'A4' ? ' a4' : '');
+  const h = $('#hueco'), t = campos.tamano.value;
+  h.className = 'marco hueco' + (VERTICAL.includes(sel.formato) ? ' vert' : '') + (sel.azul ? ' az' : '') + (t === 'A4' ? ' a4' : '');
   $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'Tu coche';
   $('#hueco-anio').textContent = campos.anio.value || 'Su año';
-  $('#resumen').textContent = `${t} ${m} marco`;
+  $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}`;
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-coche],[data-formato],[data-papel]'); if (!b) return;
+  const b = e.target.closest('[data-coche],[data-formato],[data-papel],[data-tipo]'); if (!b) return;
   const d = b.dataset;
-  if (d.coche) sel.coche = d.coche; else if (d.formato) sel.formato = +d.formato; else sel.azul = d.papel === 'a';
+  if (d.coche) sel.coche = d.coche; else if (d.formato) sel.formato = +d.formato; else if (d.tipo) sel.marco = d.tipo; else sel.azul = d.papel === 'a';
   pinta();
 });
 $('#pedir-este').addEventListener('click', () => {
@@ -117,12 +121,12 @@ visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(
 
 // Pedido: no hay servidor; abre WhatsApp o el correo con todo escrito y lo envía la persona
 $('#ficha').addEventListener('input', (e) => {
-  if (e.target.name === 'formato') { sel.formato = +e.target.value; pinta(); } else if (e.target.name === 'papel') { sel.azul = e.target.value === 'a'; pinta(); } else pintaHueco();
+  if (e.target.name === 'formato') { sel.formato = +e.target.value; pinta(); } else if (e.target.name === 'papel') { sel.azul = e.target.value === 'a'; pinta(); } else if (e.target.name === 'marco') { sel.marco = e.target.value; pinta(); } else pintaHueco();
 });
 function mensaje() {
   const v = (n) => campos[n].value.trim();
   const l = [['Coche', [v('marca'), v('modelo'), v('version')].filter(Boolean).join(' ')], ['Año', v('anio')], ['Formato', FORMATOS[sel.formato][0]], ['Papel', sel.azul ? 'azul' : 'blanco'],
-    ['Tamaño', `${v('tamano')}, ${v('marco')} marco`], ['Comentarios', v('notas')], ['Nombre', v('nombre')], ['Contacto', v('contacto')]];
+    ['Tamaño', `${v('tamano')}, ${MARCOS[sel.marco]}`], ['Comentarios', v('notas')], ['Nombre', v('nombre')], ['Contacto', v('contacto')]];
   return 'Hola, quiero pedir un plano.\n\n' + l.filter((x) => x[1]).map((x) => x.join(': ')).join('\n');
 }
 $('#ficha').addEventListener('submit', (e) => {
