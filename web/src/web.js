@@ -75,9 +75,10 @@ function pinta() {
   $$('[data-tipo]').forEach((b) => marca(b, b.dataset.tipo === sel.marco));
   ['#vistas', '#cuadro', '#hueco'].forEach((s) => { $(s).dataset.marco = sel.marco; });
   const c = $('#cuadro'), img = c.firstChild;
-  c.classList.toggle('az', azul); c.style.width = v ? 'min(480px, 78%)' : '100%'; c.style.aspectRatio = v ? '297 / 420' : '420 / 297';
+  c.classList.toggle('az', azul); c.classList.toggle('de-pie', v);
   pon(img, lamina(k, f)); img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`; c.setAttribute('aria-label', 'Ampliar: ' + img.alt);
-  $('#texto-formato').textContent = FORMATOS[f][1];
+  $('#texto-formato').innerHTML = `<b>${FORMATOS[f][0]}</b><span>${FORMATOS[f][1]}</span>`;
+  $('#cual-papel').textContent = azul ? ': azul' : ': blanco'; $('#cual-marco').textContent = ': ' + { negro: 'negro', oscura: 'madera oscura', clara: 'madera clara', sin: 'sin marco' }[sel.marco]; // solo se ven en móvil
   campos.formato.value = f; campos.papel.value = azul ? 'a' : 'b'; campos.marco.value = sel.marco;
   pintaHueco();
 }
