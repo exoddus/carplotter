@@ -30,12 +30,13 @@ incluyen nada de lo que se escribe en la ficha.
 ## Cómo está hecha
 
 - **Marca:** es una sección de drawn by pen. La cabecera, el menú y el pie repiten los del estudio, que es otra aplicación: si cambian allí, hay que cambiarlos aquí. Letras en `public/fonts/` (Instrument Serif y Manrope).
-- **Coches y diseños:** `COCHES`, `ORDEN` y `FORMATOS` en `src/web.js`. Cada coche necesita `public/img/<clave>_1.svg` a `_6.svg` (un archivo por diseño) y `<clave>_lat.svg` para la balda. Al cambiar láminas, sube `V`.
+- **Coches:** `COCHES` y `ORDEN` en `src/coches.js`. Cada coche necesita `public/img/<clave>_1.svg` a `_6.svg` (un archivo por diseño), `<clave>_lat.svg` para la balda y `og-<clave>.jpg` para compartir (`herramientas/og.mjs`). Al cambiar láminas, sube `V`. Los diseños son `FORMATOS`, en `src/web.js`.
+- **Páginas por modelo:** `/coches/<ruta>/` se genera al compilar (`modelos.js`) con las partes de `index.html` marcadas con `<!--nombre-->`. Un coche nuevo en `COCHES` tiene su página y entra en `/coches/sitemap.xml` sin hacer nada más. No cambies la `ruta` de uno publicado: se perdería su posición en los buscadores.
 - **Papel:** blanco, crema y azul (`PAPELES` en `src/web.js`; colores `--papel-crema` y `--papel-azul` en `src/estilo.css`). Las láminas son de tinta negra; sobre azul se invierten a blanco. Para añadir otro: `PAPELES`, `visteDe`, la muestra en `index.html`, la opción del formulario y su color.
 - **Marco:** negro, madera oscura, madera clara o sin marco (`MARCOS`).
 - **Configurador en móvil (hasta 820 px):** el cuadro, «Pedir», los diseños, el papel y el marco tienen que caber en una pantalla sin hacer scroll, también a 375 × 553. `--h` reserva el mismo alto para cuadros verticales y apaisados, para que nada salte.
 - **Precios:** la web no los enseña; se dan al contestar el pedido.
-- **Buscadores:** título, descripción, canonical y datos estructurados en `index.html`. El sitemap lo publica el estudio.
+- **Buscadores:** título, descripción, canonical y datos estructurados en `index.html`. El sitemap propio (`/coches/sitemap.xml`) se anuncia en el `robots.txt` del estudio.
 
 ## Desplegar en un VPS de OVH
 
