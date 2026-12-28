@@ -30,7 +30,7 @@ app.use((req, res, next) => { res.set(CABECERAS); next(); });
 app.use(compression());
 // Los archivos de assets/ cambian de nombre en cada compilación; el resto no.
 app.use('/assets', express.static(join(DIST, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
-app.use('/img', express.static(join(DIST, 'img'), { maxAge: '1h', fallthrough: false }));
+for (const c of ['img', 'video']) app.use('/' + c, express.static(join(DIST, c), { maxAge: '1h', fallthrough: false }));
 app.use(express.static(DIST, { setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
 app.use((req, res) => res.status(404).type('text').send('No encontrado'));
 app.use((err, req, res, next) => {
