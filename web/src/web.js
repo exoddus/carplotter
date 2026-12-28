@@ -1,3 +1,5 @@
+import { track } from './uso.js';
+
 // w: ancho del dibujo en mm a escala 1:20, para que los coches guarden su tamaño real entre ellos.
 // Coche nuevo: sus láminas en public/img/ (<clave>_1..6.svg y <clave>_lat.svg) y una línea aquí.
 const COCHES = {
@@ -32,18 +34,18 @@ $('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-o
 // con «reducir movimiento» empieza parado.
 const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
 let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
-const archivo = () => '/video/proceso' + (estrecho.matches ? '-movil' : '');
+const archivo = (ext) => `/video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
 function pintaVideo() {
   boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
   if (parado || !seVe) return video.pause();
-  if (!video.getAttribute('src')) video.src = archivo() + '.mp4';
+  if (!video.getAttribute('src')) video.src = archivo('mp4');
   // Si el navegador no deja (ahorro de batería), queda el botón para ponerlo a mano
   video.play().catch((e) => { if (e.name === 'NotAllowedError') { parado = true; pintaVideo(); } });
 }
-function ponVideo() { video.removeAttribute('src'); video.poster = archivo() + '.webp'; pintaVideo(); }
+function ponVideo() { video.removeAttribute('src'); video.poster = archivo('webp'); pintaVideo(); }
 estrecho.addEventListener('change', ponVideo);
 new IntersectionObserver(([e]) => { seVe = e.isIntersecting; pintaVideo(); }, { rootMargin: '200px' }).observe(video);
-boton.addEventListener('click', () => { parado = !parado; pintaVideo(); });
+boton.addEventListener('click', () => { parado = !parado; pintaVideo(); track('video', { accion: parado ? 'parar' : 'reproducir' }); });
 ponVideo();
 
 // Flechas de las fotos
@@ -71,6 +73,9 @@ function pinta() {
   campos.formato.value = f; campos.papel.value = azul ? 'a' : 'b'; campos.marco.value = sel.marco;
   pintaHueco();
 }
+// Lo elegido, dicho con palabras, para los eventos de uso
+const elegido = () => ({ coche: nombre(sel.coche), formato: FORMATOS[sel.formato][0], papel: sel.azul ? 'azul' : 'blanco', marco: sel.marco });
+function elige(campo) { pinta(); track('elige', { campo, valor: elegido()[campo] }); }
 function pintaHueco() {
   const h = $('#hueco'), t = campos.tamano.value;
   h.className = 'marco hueco' + (VERTICAL.includes(sel.formato) ? ' vert' : '') + (sel.azul ? ' az' : '') + (t === 'A4' ? ' a4' : '');
@@ -81,11 +86,12 @@ function pintaHueco() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-coche],[data-formato],[data-papel],[data-tipo]'); if (!b) return;
   const d = b.dataset;
-  if (d.coche) sel.coche = d.coche; else if (d.formato) sel.formato = +d.formato; else if (d.tipo) sel.marco = d.tipo; else sel.azul = d.papel === 'a';
-  pinta();
+  if (d.coche) { sel.coche = d.coche; elige('coche'); } else if (d.formato) { sel.formato = +d.formato; elige('formato'); }
+  else if (d.tipo) { sel.marco = d.tipo; elige('marco'); } else { sel.azul = d.papel === 'a'; elige('papel'); }
 });
 $('#pedir-este').addEventListener('click', () => {
   const c = COCHES[sel.coche]; campos.marca.value = c.marca; campos.modelo.value = c.modelo; campos.anio.value = c.anio; pintaHueco();
+  track('pedir_este', elegido());
 });
 
 // Visor a pantalla completa para los cuadros de la pared, el cuadro elegido y las fotos (Escape cierra: lo hace <dialog>)
@@ -109,7 +115,7 @@ function muestra(i) {
   hoja.style.setProperty('--r', o.r); hoja.className = 'hoja' + (o.plano ? ' plano' : '') + (o.azul ? ' az' : '');
   imagen.src = o.src; imagen.alt = o.alt; $('#visor-texto').textContent = o.texto || '';
 }
-const abre = (lista, i) => { piezas = lista; visor.showModal(); muestra(i); };
+const abre = (lista, i) => { piezas = lista; visor.showModal(); muestra(i); track('amplia', { que: lista[i].plano ? 'plano' : 'foto', valor: lista[i].texto || lista[i].alt }); };
 imagen.addEventListener('load', () => hoja.style.setProperty('--r', imagen.naturalWidth / imagen.naturalHeight));
 
 const obras = $$('[data-obra]'), fotos = $$('#fotos button');
@@ -139,7 +145,7 @@ visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(
 
 // Pedido: no hay servidor; abre WhatsApp o el correo con todo escrito y lo envía la persona
 $('#ficha').addEventListener('input', (e) => {
-  if (e.target.name === 'formato') { sel.formato = +e.target.value; pinta(); } else if (e.target.name === 'papel') { sel.azul = e.target.value === 'a'; pinta(); } else if (e.target.name === 'marco') { sel.marco = e.target.value; pinta(); } else pintaHueco();
+  if (e.target.name === 'formato') { sel.formato = +e.target.value; elige('formato'); } else if (e.target.name === 'papel') { sel.azul = e.target.value === 'a'; elige('papel'); } else if (e.target.name === 'marco') { sel.marco = e.target.value; elige('marco'); } else pintaHueco();
 });
 function mensaje() {
   const v = (n) => campos[n].value.trim();
@@ -149,6 +155,9 @@ function mensaje() {
 }
 $('#ficha').addEventListener('submit', (e) => {
   e.preventDefault(); const t = encodeURIComponent(mensaje());
+  // Del coche solo se cuenta si es uno de los de la web; lo escrito a mano se queda en la ficha
+  const suyo = ORDEN.find((k) => COCHES[k].marca === campos.marca.value.trim() && COCHES[k].modelo === campos.modelo.value.trim());
+  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
   if (e.submitter?.value === 'correo') {
     location.href = `mailto:info@carplotter.com?subject=${encodeURIComponent('Quiero un plano')}&body=${t}`;
     $('#aviso').textContent = 'Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.';
