@@ -16,7 +16,7 @@ a{color:inherit;text-underline-offset:4px}a:hover{color:#1e3fbf}
 /* Una sola pared: arriba los cuadros, fijos, y debajo la balda con los coches */
 .pared{--borde:clamp(20px,5vw,80px);position:relative;display:flow-root;background:radial-gradient(44vw 600px at 65.5% 30px,#fff,#fff0),linear-gradient(#f1f1ec,#ecece7)}
 .portada{display:grid;grid-template-columns:minmax(290px,.448fr) minmax(0,1fr);gap:clamp(32px,4.7vw,68px);padding:44px var(--borde) 72px;align-items:center}
-.texto{max-width:430px}.texto p{margin:20px 0 28px;color:#5b5d64}
+.texto{max-width:430px}.texto strong{color:var(--ink);font-weight:700}.texto p{margin:20px 0 28px;color:#5b5d64}
 /* Con estas columnas, el cuadro grande mide lo mismo de alto que los otros tres juntos (todos son A3/A4: 1,414) */
 .cuadros{--g:clamp(14px,1.67vw,24px);--col:calc((100% - 1.414*var(--g))/3);display:grid;grid-template-columns:minmax(0,1fr) repeat(2,calc((var(--col) - var(--g))/2));gap:var(--g);align-items:start;align-content:start;justify-self:end;width:100%;max-width:1000px}
 .cuadros .marco{width:100%;aspect-ratio:297/420;border-width:6px;box-shadow:0 3px 4px #0003,0 12px 18px -8px #0005,0 18px 30px -16px #0003}.cuadros img{height:100%;object-fit:contain}
