@@ -20,6 +20,11 @@
 <div id="cuadros" class="cuadros"></div>
 </div>
 
+<div class="proceso">
+<video id="proceso" muted loop playsinline preload="none" aria-label="Primeros planos de un plotter que dibuja con bolígrafo negro sobre papel blanco y con bolígrafo blanco sobre papel azul, hasta el cuadro acabado"></video>
+<button type="button" id="proceso-boton" aria-label="Parar el vídeo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="parar" d="M6 4h4v16H6zM14 4h4v16h-4z"></path><path class="seguir" d="M7 4v16l13-8z"></path></svg></button>
+</div>
+
 <section id="formatos" class="elige-coche">
 <div class="tira-cab"><h2>Modelos disponibles</h2></div>
 <div id="coches" class="coches" role="group" aria-label="Coche"></div>
@@ -42,14 +47,21 @@
 </div>
 </section>
 
-<section class="cerca" aria-label="Detalle del dibujo"><img src="/img/gt3_lat.svg?v=2" alt="Detalle ampliado de un plano: la rueda y el paso de rueda delantero, hechos solo con líneas blancas sobre azul"></section>
+<section class="detalles" aria-label="Detalle del dibujo">
+<img src="/img/detalle-rueda.webp" alt="Rueda dibujada con tinta negra sobre papel blanco, vista muy de cerca" width="1500" height="2000" loading="lazy">
+<img src="/img/detalle-parrilla.webp" alt="Neumático, faros y parrilla de un Volvo 850 T-5R dibujados con tinta negra, vistos muy de cerca" width="1500" height="2000" loading="lazy">
+<img src="/img/detalle-127.webp" alt="Seat 127 dibujado con tinta blanca sobre papel azul, con los tres bolígrafos usados encima" width="1500" height="2000" loading="lazy">
+</section>
 <div style="padding: 22px clamp(20px, 5vw, 80px)"><p style="max-width: 34em">De cerca solo hay líneas. El plotter las traza una a una.</p></div>
 
 <section style="padding-block: clamp(80px, 9vw, 130px)">
 <div class="tira-cab"><h2>Así quedan puestos</h2><div class="botones"><button type="button" aria-label="Foto anterior" data-mueve="fotos" data-d="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Foto siguiente" data-mueve="fotos" data-d="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div></div>
 <p class="tira-txt">Cada pieza está hecha bajo pedido con papel y tinta de calidad en una pen plotter desde España. Diseños disponibles en A3 y A4, con o sin marco.</p>
 <div id="fotos" class="tira" tabindex="0" role="region" aria-label="Fotos de los cuadros colgados">
+<figure><button type="button"><img src="/img/estante-850.webp" alt="Plano completo de un Volvo 850 T-5R con marco negro, apoyado en un estante negro" style="aspect-ratio: 5 / 4" loading="lazy"></button></figure>
+<figure><button type="button"><img src="/img/estante-127.webp" alt="Plano azul de un Seat 127, delante y detrás, con marco de madera oscura en un estante, junto a una orquídea" style="aspect-ratio: 5 / 4" loading="lazy"></button></figure>
 <figure><button type="button"><img src="/img/salon.webp" alt="Plano azul con marco apoyado en una cómoda de madera, junto a un jarrón con flores" style="aspect-ratio: 5 / 4" loading="lazy"></button></figure>
+<figure><button type="button"><img src="/img/marco-850.webp" alt="Plano completo de un Volvo 850 T-5R enmarcado en negro, visto de frente sobre una mesa de madera" style="aspect-ratio: 5 / 4" loading="lazy"></button></figure>
 <figure><button type="button"><img src="/img/juegos.webp" alt="Tres planos enmarcados sobre un escritorio con ordenador" style="aspect-ratio: 5 / 4" loading="lazy"></button></figure>
 <figure><button type="button"><img src="/img/garaje.webp" alt="Seis planos enmarcados en la pared blanca de un garaje, detrás de un deportivo blanco" style="aspect-ratio: 16 / 9" loading="lazy"></button></figure>
 </div>

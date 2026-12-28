@@ -14,6 +14,7 @@ Vite compila la página en `dist/` y un servidor Node pequeño (Express) la sirv
 - `index.html`: la página.
 - `src/`: estilos y código.
 - `public/img/`: láminas y fotos.
+- `public/video/`: el vídeo del proceso, en apaisado y en vertical para el móvil, con su primer fotograma.
 - `servidor.js`: el servidor.
 - `herramientas/`: scripts que generan las láminas. No hacen falta en el servidor.
 

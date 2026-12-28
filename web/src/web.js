@@ -28,6 +28,24 @@ const sel = { coche: 'gt3', formato: 4, azul: true, marco: 'negro' }; // lo que 
 // Pared
 $('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco${a ? ' az' : ''}"><img src="${lamina(k, f)}" alt=""></button>`).join('');
 
+// Vídeo del proceso: no se descarga hasta que está cerca y solo corre mientras se ve. El botón manda;
+// con «reducir movimiento» empieza parado.
+const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
+let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
+const archivo = () => '/video/proceso' + (estrecho.matches ? '-movil' : '');
+function pintaVideo() {
+  boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
+  if (parado || !seVe) return video.pause();
+  if (!video.getAttribute('src')) video.src = archivo() + '.mp4';
+  // Si el navegador no deja (ahorro de batería), queda el botón para ponerlo a mano
+  video.play().catch((e) => { if (e.name === 'NotAllowedError') { parado = true; pintaVideo(); } });
+}
+function ponVideo() { video.removeAttribute('src'); video.poster = archivo() + '.webp'; pintaVideo(); }
+estrecho.addEventListener('change', ponVideo);
+new IntersectionObserver(([e]) => { seVe = e.isIntersecting; pintaVideo(); }, { rootMargin: '200px' }).observe(video);
+boton.addEventListener('click', () => { parado = !parado; pintaVideo(); });
+ponVideo();
+
 // Flechas de las fotos
 $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
   const p = document.getElementById(b.dataset.mueve);
