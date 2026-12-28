@@ -22,10 +22,18 @@ const MARCOS = { negro: 'con marco negro', oscura: 'con marco de madera oscura',
 const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo).replace('-', '\u2011');
+const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo);
+const RAIZ = import.meta.env.BASE_URL; // /coches/
 const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
-const lamina = (k, f) => `/img/${k}_${f + 1}.svg${V}`;
+const lamina = (k, f) => `${RAIZ}img/${k}_${f + 1}.svg${V}`;
 const sel = { coche: 'gt3', formato: 4, azul: true, marco: 'negro' }; // lo que se ve al entrar: plano completo
+
+// Menú del móvil
+const menu = $('#menu');
+menu.addEventListener('click', () => {
+  const abierto = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', abierto); menu.textContent = abierto ? 'Cerrar' : 'Menú';
+});
 
 // Pared
 $('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco${a ? ' az' : ''}"><img src="${lamina(k, f)}" alt=""></button>`).join('');
@@ -34,7 +42,7 @@ $('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-o
 // con «reducir movimiento» empieza parado.
 const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
 let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
-const archivo = (ext) => `/video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
+const archivo = (ext) => `${RAIZ}video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
 function pintaVideo() {
   boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
   if (parado || !seVe) return video.pause();
@@ -55,7 +63,7 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // Elegir coche, formato, papel y marco
-$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="/img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
+$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="${RAIZ}img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
 const campos = $('#ficha').elements;
 function pinta() {
@@ -159,7 +167,7 @@ $('#ficha').addEventListener('submit', (e) => {
   const suyo = ORDEN.find((k) => COCHES[k].marca === campos.marca.value.trim() && COCHES[k].modelo === campos.modelo.value.trim());
   track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
   if (e.submitter?.value === 'correo') {
-    location.href = `mailto:info@carplotter.com?subject=${encodeURIComponent('Quiero un plano')}&body=${t}`;
+    location.href = `mailto:hello@drawnbypen.com?subject=${encodeURIComponent('Quiero un plano')}&body=${t}`;
     $('#aviso').textContent = 'Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.';
   } else {
     open(`https://wa.me/34614700294?text=${t}`, '_blank', 'noopener');

@@ -1,19 +1,21 @@
-# Web de Carplotter
+# Web de coches de drawn by pen
+
+Vive en https://drawnbypen.com/coches/: toda la web cuelga de `/coches/` (`base` en `vite.config.js`, `RAIZ` en `servidor.js`). El servidor que tenga delante debe pasar la ruta entera, sin quitar el prefijo.
 
 Vite compila la página en `dist/` y un servidor Node pequeño (Express) la sirve. Necesita Node 22.12 o posterior (o 20.19).
 
 | Orden | Qué hace |
 |---|---|
 | `npm install` | Instala las dependencias |
-| `npm run dev` | Abre la web en `http://localhost:8123` y recarga al guardar |
+| `npm run dev` | Abre la web en `http://localhost:8123/coches/` y recarga al guardar |
 | `npm run build` | Compila en `dist/` |
-| `npm start` | Sirve `dist/` en `http://127.0.0.1:3000` |
+| `npm start` | Sirve `dist/` en `http://127.0.0.1:3000/coches/` |
 
 `npm start` lee estas variables:
 
 - `PORT` (3000) y `HOST` (127.0.0.1, solo accesible desde el propio servidor).
 - `WEBSTATS_URL` (`http://127.0.0.1:3400`): adónde van los eventos de uso; `off` los apaga.
-- `DOMINIO` (`cars.drawnbypen.com`): dominio de la web. Los eventos que llegan desde otro cuentan como pruebas.
+- `DOMINIO` (`drawnbypen.com`): dominio de la web. Los eventos que llegan desde otro cuentan como pruebas.
 
 Los eventos de uso (`src/uso.js` → `POST /api/track`) dicen qué se elige, se amplía y se pide. No usan cookies ni
 incluyen nada de lo que se escribe en la ficha.
@@ -47,7 +49,7 @@ npm run build
 sudo cp despliegue/carplotter.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now carplotter
-curl -I http://127.0.0.1:3000
+curl -I http://127.0.0.1:3000/coches/
 ```
 
 Tiene que responder `200 OK`. Si no, `sudo journalctl -u carplotter -n 50` dice por qué. Si el puerto 3000 ya está ocupado, cámbialo en el `.service` y en `nginx.conf`.

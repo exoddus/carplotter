@@ -1,10 +1,10 @@
-// Eventos de uso → POST /api/track (servidor.js los pasa a webstats). Sin cookies ni nada guardado en el navegador:
+// Eventos de uso → POST /coches/api/track (servidor.js los pasa a webstats). Sin cookies ni nada guardado en el navegador:
 // el uid es aleatorio y dura lo que la página abierta. Nunca se manda lo que se escribe en la ficha.
 const uid = 'v_' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 export function track(event, props = {}) {
   try {
     const body = JSON.stringify({ event, uid, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...props });
-    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    fetch(import.meta.env.BASE_URL + 'api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
   } catch {}
 }
 
