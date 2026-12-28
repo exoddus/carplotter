@@ -7,7 +7,7 @@ a{color:inherit;text-underline-offset:4px}a:hover{color:#1e3fbf}
 .s{--papel-azul:#2b3757;--ink:#111214;--gris:#5b5d64;color:var(--ink);background:#fafaf7;font:400 17px/1.55 Manrope,system-ui,sans-serif;overflow:hidden}
 .s *{box-sizing:border-box}.s h1,.s h2,.s h3,.s p{margin:0}
 .s h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(48px,4.9vw,72px);line-height:1.02;text-wrap:balance}.s h1 em{color:#1e3fbf}
-.s h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(38px,4vw,60px);line-height:1.02;text-wrap:balance}.elige h2{font-size:clamp(34px,3.3vw,46px)}
+.s h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(38px,4vw,60px);line-height:1.02;text-wrap:balance}
 .s button,.s input,.s select,.s textarea{font:inherit;color:inherit}.s button{cursor:pointer}
 .s :focus-visible{outline:2px solid #1e3fbf;outline-offset:4px}
 .cab{padding-inline:clamp(20px,5vw,80px);min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;font-size:14px;font-weight:500}.cab a,.pie a{text-decoration:none;padding-block:12px}.cab nav{display:flex;gap:32px}.cab nav a:hover,.cab [aria-current],.pie nav a:hover{text-decoration:underline;text-underline-offset:6px}.cab button{display:none;border:0;background:none;min-height:44px;padding:0}
@@ -70,10 +70,12 @@ a{color:inherit;text-underline-offset:4px}a:hover{color:#1e3fbf}
 html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .visor{border:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--ink)}.visor:not([open]){display:none}
 /* Configurador en móvil: el cuadro y todas las opciones caben juntos en la pantalla. --h es el alto reservado al cuadro, igual de pie que apaisado, para que nada salte. */
-@media(max-width:820px){.elige{--h:clamp(190px,37svh,330px);display:flex;flex-direction:column;align-items:stretch;gap:14px}.elige-opciones,.elige-vistas{display:contents}.elige h2{order:-1;margin-bottom:8px}
+@media(max-width:820px){.elige{--h:clamp(190px,37svh,330px);display:flex;flex-direction:column;align-items:stretch;gap:14px}.elige-opciones,.elige-vistas{display:contents}
 .elige-cuadro{min-height:0;gap:16px;grid-template-rows:var(--h) auto;align-items:center}#cuadro{width:min(100%,calc(var(--h)*420/297))}#cuadro.de-pie{width:calc(var(--h)*297/420)}
 .vistas{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:520px;width:100%;margin-inline:auto}.vistas button{grid-template-rows:48px;gap:0}.vistas i{border-width:2px;box-shadow:0 2px 4px #0003}.vistas .de-pie{height:46px}.vistas [aria-pressed=true] i{outline-width:2px;outline-offset:2px}
 .vistas span,.lista span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#texto-formato{font-size:15px;line-height:1.35;text-align:center;min-height:0}#texto-formato b{display:inline;color:var(--ink);font-weight:600}#texto-formato span{display:none}
 .elige-acabado{flex-wrap:nowrap;justify-content:center;gap:clamp(20px,8vw,44px);font-size:15px}.elige-acabado p{line-height:1.3;white-space:nowrap}.elige-acabado p span{display:inline;font-weight:400;color:var(--gris)}
 .lista{display:flex;margin-left:-6px}.lista button{width:44px;padding:0;display:grid;place-items:center}.lista i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.lista [aria-pressed=true] i{outline:2px solid #1e3fbf;outline-offset:3px}
 .m-b{background:#fdfdfc}.m-a{background:var(--papel-azul)}.m-negro{background:#191a1b}.m-oscura{background:#5a3925}.m-clara{background:#cba877}.m-sin{background:linear-gradient(to top right,#0000 47%,#85878d 47% 53%,#0000 53%)}}
+/* Cabecera y botones más pequeños en móvil */
+@media(max-width:820px){.cab{min-height:52px}.cab .sello{font-size:20px;padding-block:8px}.cab nav{font-size:16px;padding-bottom:10px}.cab nav a{padding-block:10px}.portada{padding-top:22px}.s .negro{min-height:44px;padding:9px 20px;font-size:15px}.botones button{width:44px;height:44px}.proceso button{width:40px;height:40px;right:12px;bottom:12px}}
