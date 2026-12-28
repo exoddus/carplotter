@@ -1,34 +1,18 @@
+import { COCHES, FORMATOS, ORDEN, PARED, V, nombre } from './coches.js';
 import { track } from './uso.js';
 
-// w: ancho del dibujo en mm a escala 1:20, para que los coches guarden su tamaño real entre ellos.
-// Coche nuevo: sus láminas en public/img/ (<clave>_1..6.svg y <clave>_lat.svg) y una línea aquí.
-const COCHES = {
-  gt3: { marca: 'Porsche', modelo: '911 GT3 RS', anio: '2022', w: 231.1 },
-  delta: { marca: 'Lancia', modelo: 'Delta HF Integrale', anio: '1992', w: 197.1 },
-  850: { marca: 'Volvo', modelo: '850 T-5R', anio: '1995', w: 237.7 },
-  golf: { marca: 'Volkswagen', modelo: 'Golf R32', anio: '2002', w: 211.5 },
-  127: { marca: 'Seat', modelo: '127', anio: '1972', w: 181.8 },
-  s60r: { marca: 'Volvo', modelo: 'S60 R', anio: '2004', w: 232.8 }
-};
-const ORDEN = ['gt3', 'delta', '850', 'golf', '127', 's60r'];
-const FORMATOS = [
-  ['Perfil', 'El coche de lado y nada más.'], ['Perfil con medidas', 'De lado, con cotas y cuatro datos del motor.'], ['Desde arriba', 'La planta, en vertical.'],
-  ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
-];
 const VERTICAL = [2, 3, 5];
 // Marcos: cómo se dicen en el pedido. Su aspecto está en el CSS ([data-marco])
 const MARCOS = { negro: 'con marco negro', oscura: 'con marco de madera oscura', clara: 'con marco de madera clara', sin: 'sin marco' };
-// Los cuadros de la pared: coche, formato, papel azul. El hueco es fijo: uno grande, uno apaisado y dos verticales.
-const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const nombre = (k) => (COCHES[k].marca + ' ' + COCHES[k].modelo);
 const RAIZ = import.meta.env.BASE_URL; // /coches/
-const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
 const lamina = (k, f) => `${RAIZ}img/${k}_${f + 1}.svg${V}`;
 const PAPELES = { b: 'blanco', c: 'crema', a: 'azul' };
 const visteDe = (el, papel) => { el.classList.toggle('az', papel === 'a'); el.classList.toggle('cr', papel === 'c'); }; // color del papel
-const sel = { coche: 'gt3', formato: 4, papel: 'a', marco: 'negro' }; // lo que se ve al entrar: plano completo
+// Página de un modelo (la monta modelos.js) o, si no, la de todos los coches
+const MODELO = $('.s').dataset.modelo;
+const sel = { coche: MODELO || 'gt3', formato: 4, papel: 'a', marco: 'negro' }; // lo que se ve al entrar: plano completo
 
 // Menú del móvil
 const menu = $('#menu');
@@ -37,26 +21,25 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-expanded', abierto); menu.textContent = abierto ? 'Cerrar' : 'Menú';
 });
 
-// Pared
-$('#cuadros').innerHTML = PARED.map(([k, f, a]) => `<button type="button" data-obra aria-label="Ampliar: plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}" class="marco${a ? ' az' : ''}"><img src="${lamina(k, f)}" alt=""></button>`).join('');
-
 // Vídeo del proceso: no se descarga hasta que está cerca y solo corre mientras se ve. El botón manda;
 // con «reducir movimiento» empieza parado.
-const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
-let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
-const archivo = (ext) => `${RAIZ}video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
-function pintaVideo() {
-  boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
-  if (parado || !seVe) return video.pause();
-  if (!video.getAttribute('src')) video.src = archivo('mp4');
-  // Si el navegador no deja (ahorro de batería), queda el botón para ponerlo a mano
-  video.play().catch((e) => { if (e.name === 'NotAllowedError') { parado = true; pintaVideo(); } });
+if (!MODELO) {
+  const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
+  let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
+  const archivo = (ext) => `${RAIZ}video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
+  function pintaVideo() {
+    boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
+    if (parado || !seVe) return video.pause();
+    if (!video.getAttribute('src')) video.src = archivo('mp4');
+    // Si el navegador no deja (ahorro de batería), queda el botón para ponerlo a mano
+    video.play().catch((e) => { if (e.name === 'NotAllowedError') { parado = true; pintaVideo(); } });
+  }
+  function ponVideo() { video.removeAttribute('src'); video.poster = archivo('webp'); pintaVideo(); }
+  estrecho.addEventListener('change', ponVideo);
+  new IntersectionObserver(([e]) => { seVe = e.isIntersecting; pintaVideo(); }, { rootMargin: '200px' }).observe(video);
+  boton.addEventListener('click', () => { parado = !parado; pintaVideo(); track('video', { accion: parado ? 'parar' : 'reproducir' }); });
+  ponVideo();
 }
-function ponVideo() { video.removeAttribute('src'); video.poster = archivo('webp'); pintaVideo(); }
-estrecho.addEventListener('change', ponVideo);
-new IntersectionObserver(([e]) => { seVe = e.isIntersecting; pintaVideo(); }, { rootMargin: '200px' }).observe(video);
-boton.addEventListener('click', () => { parado = !parado; pintaVideo(); track('video', { accion: parado ? 'parar' : 'reproducir' }); });
-ponVideo();
 
 // Flechas de las fotos
 $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
@@ -65,13 +48,12 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // Elegir coche, formato, papel y marco
-$('#coches').innerHTML = ORDEN.map((k) => `<button type="button" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="${RAIZ}img/${k}_lat.svg${V}" alt=""></i><span>${nombre(k)}</span></button>`).join('');
-$('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt=""></i><span>${f[0]}</span></button>`).join('');
+$('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt="" loading="lazy"></i><span>${f[0]}</span></button>`).join('');
 const campos = $('#ficha').elements;
 function pinta() {
   const { coche: k, formato: f, papel } = sel, v = VERTICAL.includes(f), marca = (b, on) => b.setAttribute('aria-pressed', on);
   const pon = (img, src) => { if (img.getAttribute('src') !== src) img.src = src; };
-  $$('[data-coche]').forEach((b) => marca(b, b.dataset.coche === k));
+  $$('#coches a').forEach((a) => { if (a.dataset.coche === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   $$('[data-formato]').forEach((b, i) => { marca(b, i === f); visteDe(b.firstChild, papel); pon(b.querySelector('img'), lamina(k, i)); });
   $$('[data-papel]').forEach((b) => marca(b, b.dataset.papel === papel));
   $$('[data-tipo]').forEach((b) => marca(b, b.dataset.tipo === sel.marco));
@@ -95,13 +77,17 @@ function pintaHueco() {
   $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}`;
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-coche],[data-formato],[data-papel],[data-tipo]'); if (!b) return;
+  const b = e.target.closest('#coches a,[data-formato],[data-papel],[data-tipo]'); if (!b) return;
   const d = b.dataset;
-  if (d.coche) { sel.coche = d.coche; elige('coche'); } else if (d.formato) { sel.formato = +d.formato; elige('formato'); }
+  if (d.coche) {
+    // Son enlaces a la página de cada modelo: el clic normal elige aquí; abrir en otra pestaña funciona como siempre
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); sel.coche = d.coche; elige('coche'); } else if (d.formato) { sel.formato = +d.formato; elige('formato'); }
   else if (d.tipo) { sel.marco = d.tipo; elige('marco'); } else { sel.papel = d.papel; elige('papel'); }
 });
+function rellena() { const c = COCHES[sel.coche]; campos.marca.value = c.marca; campos.modelo.value = c.modelo; campos.anio.value = c.anio; pintaHueco(); }
 $('#pedir-este').addEventListener('click', () => {
-  const c = COCHES[sel.coche]; campos.marca.value = c.marca; campos.modelo.value = c.modelo; campos.anio.value = c.anio; pintaHueco();
+  rellena();
   track('pedir_este', elegido());
 });
 
@@ -130,7 +116,7 @@ const abre = (lista, i) => { piezas = lista; visor.showModal(); muestra(i); trac
 imagen.addEventListener('load', () => hoja.style.setProperty('--r', imagen.naturalWidth / imagen.naturalHeight));
 
 const obras = $$('[data-obra]'), fotos = $$('#fotos button');
-obras.forEach((b, i) => b.addEventListener('click', () => abre(PARED.map(([k, f, a], n) => plano(k, f, a ? 'a' : 'b', obras[n])), i)));
+obras.forEach((b, i) => { b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt); b.addEventListener('click', () => abre(PARED.map(([k, f, a], n) => plano(k, f, a ? 'a' : 'b', obras[n])), i)); });
 $('#cuadro').addEventListener('click', (e) => abre(FORMATOS.map((_, f) => plano(sel.coche, f, sel.papel, e.currentTarget)), sel.formato));
 fotos.forEach((b, i) => {
   b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt);
@@ -178,3 +164,4 @@ $('#ficha').addEventListener('submit', (e) => {
   }
 });
 pinta();
+if (MODELO) rellena();
