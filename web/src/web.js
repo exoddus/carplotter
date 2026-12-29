@@ -26,7 +26,7 @@ menu.addEventListener('click', () => {
 if (!MODELO) {
   const video = $('#proceso'), boton = $('#proceso-boton'), estrecho = matchMedia('(max-width: 820px)');
   let parado = matchMedia('(prefers-reduced-motion: reduce)').matches, seVe = false;
-  const archivo = (ext) => `${RAIZ}video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=2`; // súbelo al cambiar el vídeo
+  const archivo = (ext) => `${RAIZ}video/proceso${estrecho.matches ? '-movil' : ''}.${ext}?v=3`; // súbelo al cambiar el vídeo
   function pintaVideo() {
     boton.parentElement.classList.toggle('parado', parado); boton.setAttribute('aria-label', parado ? 'Reproducir el vídeo' : 'Parar el vídeo');
     if (parado || !seVe) return video.pause();
