@@ -65,12 +65,23 @@ function pinta() {
   $('#texto-formato').innerHTML = `<b>${FORMATOS[f][0]}</b><span>${FORMATOS[f][1]}</span>`;
   $('#cual-papel').textContent = ': ' + PAPELES[papel]; $('#cual-marco').textContent = ': ' + { negro: 'negro', oscura: 'madera oscura', clara: 'madera clara', sin: 'sin marco' }[sel.marco]; // solo se ven en móvil
   campos.formato.value = f; campos.papel.value = papel; campos.marco.value = sel.marco;
+  ponMatricula(c.querySelector('.matricula'), f, matricula()); if (matricula()) img.alt += `, con la matrícula ${matricula()}`;
+  if (document.activeElement !== $('#matricula-cuadro')) $('#matricula-cuadro').value = campos.matricula.value;
   pintaHueco();
 }
 // El coche escrito en la ficha, si es uno de los de la web
 const deLaWeb = () => ORDEN.find((k) => COCHES[k].marca === campos.marca.value.trim() && COCHES[k].modelo === campos.modelo.value.trim());
 // Lo elegido, dicho con palabras, para los eventos de uso
 const elegido = () => ({ coche: nombre(sel.coche), formato: FORMATOS[sel.formato][0], papel: PAPELES[sel.papel], marco: sel.marco });
+// La matrícula se escribe en la ficha o junto al cuadro; las dos casillas van a la par
+const matricula = () => campos.matricula.value.trim().toUpperCase();
+// La pinta donde la escribe el plotter en ese formato (MATRICULA en coches.js); sin matrícula, la esconde
+function ponMatricula(el, f, m) {
+  const [x, y, mm, al, campo] = MATRICULA[f], [an, alto] = VERTICAL.includes(f) ? [297, 420] : [420, 297];
+  el.hidden = !m; el.classList.toggle('campo', !!campo); el.textContent = m || '';
+  Object.assign(el.style, { left: `${x / an * 100}%`, top: `${y / alto * 100}%`, fontSize: `${mm / an * 100}cqw`, translate: `${{ start: 0, middle: -50, end: -100 }[al]}% -80%` });
+}
+$('#matricula-cuadro').addEventListener('input', (e) => { campos.matricula.value = e.target.value; pinta(); });
 function elige(campo) { pinta(); track('elige', { campo, valor: elegido()[campo] }); }
 function pintaHueco() {
   const h = $('#hueco'), t = campos.tamano.value, k = deLaWeb(), img = $('#hueco-plano');
@@ -82,9 +93,8 @@ function pintaHueco() {
   $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'El coche que quieras';
   $('#hueco-anio').textContent = campos.anio.value;
   // La matrícula, donde la escribe el plotter en ese formato; en un coche que no está en la web, junto al año
-  const m = campos.matricula.value.trim().toUpperCase(), placa = $('#hueco-matricula'), [x, y, mm, al, campo] = MATRICULA[sel.formato], [an, al_] = VERTICAL.includes(sel.formato) ? [297, 420] : [420, 297];
-  placa.hidden = !m || !k; placa.className = campo ? 'campo' : ''; placa.textContent = m;
-  Object.assign(placa.style, { left: `${x / an * 100}%`, top: `${y / al_ * 100}%`, fontSize: `${mm / an * 100}cqw`, translate: `${{ start: 0, middle: -50, end: -100 }[al]}% -80%` });
+  const m = matricula();
+  ponMatricula($('#hueco-matricula'), sel.formato, k && m);
   if (k && m) img.alt += `, con la matrícula ${m}`;
   if (!k && m) $('#hueco-anio').textContent = [campos.anio.value, m].filter(Boolean).join(' · ');
   $('#nota-caja').hidden = !campos.regalo.checked;
@@ -109,7 +119,7 @@ $('#pedir-este').addEventListener('click', () => {
 // Cada pieza: src, alt, texto, r (proporción), plano, papel y origen (el botón que recupera el foco al cerrar)
 const visor = $('#visor'), lienzo = $('#lienzo'), hoja = lienzo.firstChild, imagen = hoja.firstChild, acercar = $('[data-acerca]');
 let piezas = [], pieza = 0;
-const plano = (k, f, papel, origen) => ({ src: lamina(k, f), alt: `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`, texto: `${nombre(k)}, ${COCHES[k].anio}. ${FORMATOS[f][0]}, papel ${PAPELES[papel]}`, r: VERTICAL.includes(f) ? 297 / 420 : 420 / 297, plano: true, papel, origen });
+const plano = (k, f, papel, origen, mat = '') => ({ f, mat, src: lamina(k, f), alt: `Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}`, texto: `${nombre(k)}, ${COCHES[k].anio}. ${FORMATOS[f][0]}, papel ${PAPELES[papel]}`, r: VERTICAL.includes(f) ? 297 / 420 : 420 / 297, plano: true, papel, origen });
 // Acerca o aleja dejando en el centro el punto (x, y) de la pantalla; sin punto, el centro de la hoja
 function zoom(si, x, y) {
   const a = hoja.getBoundingClientRect(), fx = x === undefined ? .5 : (x - a.left) / a.width, fy = y === undefined ? .5 : (y - a.top) / a.height;
@@ -124,14 +134,14 @@ function muestra(i) {
   pieza = (i + piezas.length) % piezas.length; const o = piezas[pieza];
   if (cerca()) zoom(false);
   hoja.style.setProperty('--r', o.r); hoja.className = 'hoja' + (o.plano ? ' plano' : ''); visteDe(hoja, o.papel);
-  imagen.src = o.src; imagen.alt = o.alt; $('#visor-texto').textContent = o.texto || '';
+  imagen.src = o.src; imagen.alt = o.alt; ponMatricula(hoja.querySelector('.matricula'), o.f ?? 0, o.plano && o.mat); $('#visor-texto').textContent = o.texto || '';
 }
 const abre = (lista, i) => { piezas = lista; visor.showModal(); muestra(i); track('amplia', { que: lista[i].plano ? 'plano' : 'foto', valor: lista[i].texto || lista[i].alt }); };
 imagen.addEventListener('load', () => hoja.style.setProperty('--r', imagen.naturalWidth / imagen.naturalHeight));
 
 const obras = $$('[data-obra]'), fotos = $$('#fotos button');
 obras.forEach((b, i) => { b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt); b.addEventListener('click', () => abre(PARED.map(([k, f, a], n) => plano(k, f, a ? 'a' : 'b', obras[n])), i)); });
-$('#cuadro').addEventListener('click', (e) => abre(FORMATOS.map((_, f) => plano(sel.coche, f, sel.papel, e.currentTarget)), sel.formato));
+$('#cuadro').addEventListener('click', (e) => abre(FORMATOS.map((_, f) => plano(sel.coche, f, sel.papel, e.currentTarget, matricula())), sel.formato));
 fotos.forEach((b, i) => {
   b.setAttribute('aria-label', 'Ampliar: ' + b.firstChild.alt);
   b.addEventListener('click', () => abre(fotos.map((o) => { const m = o.firstChild; return { src: m.src, alt: m.alt, r: m.naturalWidth / m.naturalHeight || 1.25, origen: o }; }), i));
@@ -156,7 +166,7 @@ visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(
 
 // Pedido: no hay servidor; abre WhatsApp o el correo con todo escrito y lo envía la persona
 $('#ficha').addEventListener('input', (e) => {
-  if (e.target.name === 'formato') { sel.formato = +e.target.value; elige('formato'); } else if (e.target.name === 'papel') { sel.papel = e.target.value; elige('papel'); } else if (e.target.name === 'marco') { sel.marco = e.target.value; elige('marco'); } else pintaHueco();
+  if (e.target.name === 'formato') { sel.formato = +e.target.value; elige('formato'); } else if (e.target.name === 'papel') { sel.papel = e.target.value; elige('papel'); } else if (e.target.name === 'marco') { sel.marco = e.target.value; elige('marco'); } else if (e.target.name === 'matricula') pinta(); else pintaHueco();
 });
 function mensaje() {
   const v = (n) => campos[n].value.trim();

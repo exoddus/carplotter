@@ -42,7 +42,7 @@
 
 <!--elige--><section class="seccion" style="padding-top: clamp(48px, 5vw, 76px)">
 <div class="elige">
-<div class="elige-cuadro"><button type="button" id="cuadro" class="marco"><img alt="" loading="lazy"></button>
+<div class="elige-cuadro"><button type="button" id="cuadro" class="marco"><img alt="" loading="lazy"><span class="sobre" aria-hidden="true"><span class="matricula" hidden></span></span></button>
 <a id="pedir-este" class="negro" href="#pedir">Pedir</a></div>
 <div class="elige-opciones">
 <div class="elige-vistas">
@@ -51,6 +51,7 @@
 <div class="elige-acabado">
 <div><p>Papel<span id="cual-papel" aria-hidden="true"></span></p><div class="lista" role="group" aria-label="Papel"><button type="button" data-papel="b"><i class="m-b"></i><span>Blanco</span></button><button type="button" data-papel="c"><i class="m-c"></i><span>Crema</span></button><button type="button" data-papel="a"><i class="m-a"></i><span>Azul</span></button></div></div>
 <div><p>Marco<span id="cual-marco" aria-hidden="true"></span></p><div class="lista" role="group" aria-label="Marco"><button type="button" data-tipo="negro"><i class="m-negro"></i><span>Negro</span></button><button type="button" data-tipo="oscura"><i class="m-oscura"></i><span>Madera oscura</span></button><button type="button" data-tipo="clara"><i class="m-clara"></i><span>Madera clara</span></button><button type="button" data-tipo="sin"><i class="m-sin"></i><span>Sin marco</span></button></div></div>
+<label class="elige-matricula" for="matricula-cuadro">Matrícula<input id="matricula-cuadro" autocapitalize="characters" maxlength="12" placeholder="Opcional" autocomplete="off"></label>
 </div>
 <p class="precio">Sin marco, desde <b>20 €</b> en A4 y <b>40 €</b> en A3. Llega en 3–5 días laborables.</p>
 </div>
@@ -77,13 +78,13 @@
 </div>
 </section>
 <!--visor--><dialog id="visor" class="visor" aria-label="Imagen ampliada">
-<div id="lienzo" class="lienzo"><div class="hoja"><img alt="" draggable="false"></div></div>
+<div id="lienzo" class="lienzo"><div class="hoja"><img alt="" draggable="false"><span class="sobre" aria-hidden="true"><span class="matricula" hidden></span></span></div></div>
 <div class="visor-pie"><p id="visor-texto" aria-live="polite"></p><div class="botones"><button type="button" aria-label="Acercar" aria-pressed="false" data-acerca><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L21 21M7.5 10.5h6"></path><path class="mas" d="M10.5 7.5v6"></path></svg></button><button type="button" aria-label="Anterior" data-pasa="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Siguiente" data-pasa="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button><button type="button" aria-label="Cerrar" data-cierra autofocus><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div></div>
 </dialog><!--/visor-->
 
 <!--pedir--><section id="pedir" class="final">
 <div class="pregunta"><h2 id="pregunta-titulo">¿No está el que buscas?</h2><p id="pregunta-texto">Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.</p>
-<div id="hueco" class="marco hueco"><img id="hueco-plano" alt="" hidden><p id="hueco-texto" style="font-size: clamp(22px, 2.6vw, 36px); line-height: 1.15; font-weight: 500; overflow-wrap: anywhere"><span id="hueco-coche">El coche que quieras</span><br><span id="hueco-anio" style="opacity: .75"></span></p><div class="sobre" aria-hidden="true"><span id="hueco-matricula" hidden></span></div></div></div>
+<div id="hueco" class="marco hueco"><img id="hueco-plano" alt="" hidden><p id="hueco-texto" style="font-size: clamp(22px, 2.6vw, 36px); line-height: 1.15; font-weight: 500; overflow-wrap: anywhere"><span id="hueco-coche">El coche que quieras</span><br><span id="hueco-anio" style="opacity: .75"></span></p><span class="sobre" aria-hidden="true"><span id="hueco-matricula" class="matricula" hidden></span></span></div></div>
 <form id="ficha" class="ficha">
 <div class="par gordo"><label for="marca">Marca<input id="marca" name="marca"></label><label for="modelo">Modelo<input id="modelo" name="modelo"></label></div>
 <div class="par"><label for="version">Versión<input id="version" name="version"></label><label for="anio">Año<input id="anio" name="anio" inputmode="numeric"></label>
