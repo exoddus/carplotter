@@ -78,8 +78,8 @@ function pintaHueco() {
   img.hidden = !k; $('#hueco-texto').hidden = !!k;
   if (k) { const src = lamina(k, sel.formato); if (img.getAttribute('src') !== src) img.src = src; img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[sel.formato][0].toLowerCase()}, papel ${PAPELES[sel.papel]}, ${MARCOS[sel.marco]}`; }
   [$('#pregunta-titulo').textContent, $('#pregunta-texto').textContent] = PIDE(k);
-  $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'Tu coche';
-  $('#hueco-anio').textContent = campos.anio.value || 'Su año';
+  $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'El coche que quieras';
+  $('#hueco-anio').textContent = campos.anio.value;
   $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}`;
 }
 document.addEventListener('click', (e) => {
