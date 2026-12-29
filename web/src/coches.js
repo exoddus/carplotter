@@ -57,5 +57,7 @@ export const FORMATOS = [
 ];
 // Los cuadros de la pared: coche, formato, papel azul. El hueco es fijo: uno grande, uno apaisado y dos verticales.
 // Se ven como imagen (public/img/pared-<clave>_<n>.webp, trazo negro sobre transparente) porque el vector tarda en pintarse; al ampliar se abre el vector.
+// Dónde escribe la matrícula herramientas/laminas.py en cada formato: x, y (línea base), tamaño en mm, alineación y si es el campo del cajetín
+export const MATRICULA = [[375, 217, 6, 'end'], [30, 273, 5.2, 'start'], [148.5, 397, 6, 'middle'], [252, 385, 7, 'end'], [301.5, 265.6, 2.7, 'start', true], [260.5, 385, 5.5, 'end']];
 export const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
 export const pared = (raiz) => PARED.map(([k, f, a], i) => `<button type="button" data-obra class="marco${a ? ' az' : ''}"><img src="${raiz}img/pared-${k}_${f + 1}.webp" alt="Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}"${i ? '' : ' fetchpriority="high"'}></button>`).join('');

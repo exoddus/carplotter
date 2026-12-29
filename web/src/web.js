@@ -1,4 +1,4 @@
-import { COCHES, FORMATOS, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
+import { COCHES, FORMATOS, MATRICULA, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
 import { track } from './uso.js';
 
 const VERTICAL = [2, 3, 5];
@@ -9,6 +9,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const RAIZ = import.meta.env.BASE_URL; // /coches/
 const lamina = (k, f) => `${RAIZ}img/${k}_${f + 1}.svg${V}`;
 const PAPELES = { b: 'blanco', c: 'crema', a: 'azul' };
+const PRECIO = { A4: 20, A3: 40 }; // lámina sin marco, «desde»; también en index.html
 const visteDe = (el, papel) => { el.classList.toggle('az', papel === 'a'); el.classList.toggle('cr', papel === 'c'); }; // color del papel
 // Página de un modelo (la monta modelos.js) o, si no, la de todos los coches
 const MODELO = $('.s').dataset.modelo;
@@ -80,7 +81,14 @@ function pintaHueco() {
   [$('#pregunta-titulo').textContent, $('#pregunta-texto').textContent] = PIDE(k);
   $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'El coche que quieras';
   $('#hueco-anio').textContent = campos.anio.value;
-  $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}`;
+  // La matrícula, donde la escribe el plotter en ese formato; en un coche que no está en la web, junto al año
+  const m = campos.matricula.value.trim().toUpperCase(), placa = $('#hueco-matricula'), [x, y, mm, al, campo] = MATRICULA[sel.formato], [an, al_] = VERTICAL.includes(sel.formato) ? [297, 420] : [420, 297];
+  placa.hidden = !m || !k; placa.className = campo ? 'campo' : ''; placa.textContent = m;
+  Object.assign(placa.style, { left: `${x / an * 100}%`, top: `${y / al_ * 100}%`, fontSize: `${mm / an * 100}cqw`, translate: `${{ start: 0, middle: -50, end: -100 }[al]}% -80%` });
+  if (k && m) img.alt += `, con la matrícula ${m}`;
+  if (!k && m) $('#hueco-anio').textContent = [campos.anio.value, m].filter(Boolean).join(' · ');
+  $('#nota-caja').hidden = !campos.regalo.checked;
+  $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}` + (sel.marco === 'sin' ? `: desde ${PRECIO[t]} €` : `: lámina desde ${PRECIO[t]} € más el marco, te digo el precio al contestarte`) + (campos.regalo.checked ? ', envuelto para regalo' : '');
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#coches a,[data-formato],[data-papel],[data-tipo]'); if (!b) return;
@@ -153,14 +161,15 @@ $('#ficha').addEventListener('input', (e) => {
 function mensaje() {
   const v = (n) => campos[n].value.trim();
   const l = [['Coche', [v('marca'), v('modelo'), v('version')].filter(Boolean).join(' ')], ['Año', v('anio')], ['Formato', FORMATOS[sel.formato][0]], ['Papel', PAPELES[sel.papel]],
-    ['Tamaño', `${v('tamano')}, ${MARCOS[sel.marco]}`], ['Comentarios', v('notas')], ['Nombre', v('nombre')], ['Contacto', v('contacto')]];
+    ['Tamaño', `${v('tamano')}, ${MARCOS[sel.marco]}`], ['Matrícula', v('matricula').toUpperCase()], ['Regalo', campos.regalo.checked ? 'sí, envuelto' + (v('nota') ? `, con esta nota: «${v('nota')}»` : ' y con una nota') : ''],
+    ['Comentarios', v('notas')], ['Nombre', v('nombre')], ['Contacto', v('contacto')]];
   return 'Hola, quiero pedir un plano.\n\n' + l.filter((x) => x[1]).map((x) => x.join(': ')).join('\n');
 }
 $('#ficha').addEventListener('submit', (e) => {
   e.preventDefault(); const t = encodeURIComponent(mensaje());
   // Del coche solo se cuenta si es uno de los de la web; lo escrito a mano se queda en la ficha
   const suyo = deLaWeb();
-  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
+  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, matricula: campos.matricula.value.trim() ? 'sí' : 'no', regalo: campos.regalo.checked ? 'sí' : 'no', via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
   if (e.submitter?.value === 'correo') {
     location.href = `mailto:hello@drawnbypen.com?subject=${encodeURIComponent('Quiero un plano')}&body=${t}`;
     $('#aviso').textContent = 'Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.';
