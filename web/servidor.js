@@ -14,7 +14,7 @@ const DOMINIO = process.env.DOMINIO || 'drawnbypen.com';
 const RAIZ = '/coches'; // la misma carpeta que «base» en vite.config.js
 const EVENTOS = {
   open: ['ref', 'utm_source', 'utm_medium', 'utm_campaign'], tiempo: ['segundos'], elige: ['campo', 'valor'], amplia: ['que', 'valor'],
-  video: ['accion'], pedir_este: ['coche', 'formato', 'papel', 'marco'], pedido: ['coche', 'formato', 'papel', 'marco', 'tamano', 'via']
+  video: ['accion'], pedir_este: ['coche', 'formato', 'papel', 'marco'], pedido: ['coche', 'formato', 'papel', 'marco', 'tamano', 'matricula', 'regalo', 'via']
 };
 const POR_MINUTO = 600; // tope entre todos, para que nadie pueda llenar la base de datos
 let minuto = 0, van = 0;

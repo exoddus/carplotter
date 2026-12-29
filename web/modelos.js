@@ -14,7 +14,7 @@ export const completa = (html) => limpia(cambia(cambia(html, '<!--cuadros-->', p
 export function modelo(html, k) {
   const c = COCHES[k], n = nombre(k), url = `${WEB}${RAIZ}${c.ruta}/`, og = `${WEB}${RAIZ}img/og-${k}.jpg`;
   const titulo = `Cuadro del ${n}: plano técnico dibujado a pluma — drawn by pen`;
-  const desc = `Cuadro del ${n} de ${c.anio}: su plano técnico, dibujado a pluma con tinta de verdad. En papel blanco, crema o azul, en A3 y A4, con o sin marco.`;
+  const desc = `Cuadro del ${n} de ${c.anio}: su plano técnico, dibujado a pluma con tinta de verdad. En papel blanco, crema o azul, en A3 y A4, con o sin marco. Desde 20 €.`;
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: titulo, url, inLanguage: 'es', description: desc, primaryImageOfPage: og, isPartOf: { '@type': 'WebSite', name: 'drawn by pen', url: WEB + '/' },
       mainEntity: { '@type': 'VisualArtwork', name: `Plano técnico del ${n}`, image: og, artform: 'Dibujo con pen plotter', artMedium: 'Tinta', artworkSurface: 'Papel', creator: { '@type': 'Organization', name: 'drawn by pen', url: WEB + '/' } } },
