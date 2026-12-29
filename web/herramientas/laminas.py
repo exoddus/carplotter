@@ -1,11 +1,14 @@
 """Saca los seis formatos y las vistas sueltas de cada coche a partir de sus planos en C:/Projects/plotter (solo lectura).
-Uso: py -3.10 laminas.py [clave…]   (necesita numpy). Escribe en ../../recursos/laminas. Otras carpetas: PLANOS (la de los
+Uso: py -3.10 laminas.py [clave…]   (necesita numpy). Para un pedido con matrícula: MATRICULA="1234 BCD" (se escribe bajo el
+año, o en el cajetín del plano completo, y los archivos acaban en -1234BCD para no pisar los de la web). Escribe en ../../recursos/laminas. Otras carpetas: PLANOS (la de los
 planos), FUENTES (con bahnschrift.ttf, arial.ttf y arialbd.ttf) y SALIDA, terminadas en /. Adaptado de plotter/web/propuestas/arte.py."""
 import re,sys,os,numpy as np
 from letra import Letra
 AQUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.environ.get('SALIDA',AQUI+'/../../recursos/laminas/'); PL=os.environ.get('PLANOS','C:/Projects/plotter/'); FU=os.environ.get('FUENTES','C:/Windows/Fonts/')
 FN=Letra(FU+'bahnschrift.ttf'); FA=Letra(FU+'arial.ttf'); FB=Letra(FU+'arialbd.ttf')
 W={'G':.8,'M':.42,'F':.24}
+MAT=os.environ.get('MATRICULA','').strip().upper(); SUF='-'+re.sub(r'[^A-Z0-9]','',MAT) if MAT else ''
+# Dónde va la matrícula en cada formato: x, y, tamaño y alineación. La web la pinta en el mismo sitio (MATRICULA en src/coches.js)
 D=PL+'Lancia Delta HF Integrale Grupo A 1992/planos/'; G=PL+'Volkswagen Golf R32 Mk4/planos/'; S=PL+'Seat 127 1972/planos/'
 planos=lambda d,det:dict(gen=PL+d+'/planos/01_general.svg',det=PL+d+'/planos/'+det+'.svg')
 # L, F, R, P: ventana de cada vista en la lámina general (x0, x1, y0, y1). rued: centro y radio del neumático en la de detalles; llanta: radio de la llanta.
@@ -87,7 +90,7 @@ class H:
         for g in 'GMF':
             if s.d[g]: o+='<path d="%s" fill="none" stroke="#000" %s stroke-linecap="round" stroke-linejoin="round"/>'%(''.join(s.d[g]),trazo(g,W[g]*k,s.w,SUELO(n)))
         if s.t: o+='<path d="%s" fill="#000"/>'%''.join(s.t)
-        o+='</svg>'; f=OUT+n+'.svg'; open(f,'w').write(o); print(n,len(o)//1024,'KB')
+        o+='</svg>'; f=OUT+n+SUF+'.svg'; open(f,'w').write(o); print(n,len(o)//1024,'KB')
 def esc(k,ox,oy,x,y,giro=False):
     if giro: return lambda p: np.c_[(-(p[:,1]-oy))*k+x,(p[:,0]-ox)*k+y]
     return lambda p:(p-[ox,oy])*k+[x,y]
@@ -123,7 +126,9 @@ for id,c in C.items():
     for nm,V,b in(('lat',lat,c['L']),('sup',pl,c['P']),('fre',fr,c['F']),('tra',re_,c['R'])):
         h=H(b[1]-b[0]+2,b[3]-b[2]+2); h.add(V,esc(1,b[0],b[2],1,1)); h.save(id+'_'+nm,.62)
     # 1 perfil
-    k=330/lw; h=H(420,297); h.add(lat,esc(k,x0,yg,45,178)); h.li('M',(30,178),(390,178)); h.tx(45,205,n,9); h.tx(375,205,a,9,'end'); h.save(id+'_1')
+    k=330/lw; h=H(420,297); h.add(lat,esc(k,x0,yg,45,178)); h.li('M',(30,178),(390,178)); h.tx(45,205,n,9); h.tx(375,205,a,9,'end')
+    if MAT: h.tx(375,217,MAT,6,'end')
+    h.save(id+'_1')
     # 2 medidas
     k=300/lw; h=H(420,297); X=52; Y=150; h.add(lat,esc(k,x0,yg,X,Y)); h.li('M',(X-14,Y),(X+300+26,Y))
     kk=k/20 if 'cota' in c else 300/c['l']; X+=(xc-x0)*k; Z=X+c['l']*kk; r1=X+c['dl']*kk; r2=r1+c['b']*kk; YD=Y+17
@@ -134,12 +139,17 @@ for id,c in C.items():
     h.tx(xr-2,(yt+Y)/2,'%d'%c['h'],4.6,'middle',-90)
     h.li('G',(18,18),(402,18),(402,279),(18,279),(18,18)); h.li('M',(18,238),(402,238)); h.tx(30,262,n,min(12,12*150/FN.texto(n,12)[1])); h.li('M',(190,238),(190,279))
     for i,(q,z) in enumerate(zip(('Motor','Cilindrada','Potencia','Año'),c['t']+[a])): h.tx(200+i*54-(0),252,q,4.2); h.tx(200+i*54,266,z,5.2)
+    if MAT: h.tx(30,273,MAT,5.2)
     h.save(id+'_2')
     # 3 desde arriba
-    pw=c['P'][3]-c['P'][2]; k=300/lw; h=H(297,420); h.add(pl,esc(k,x0,py,148.5,34,True)); h.tx(148.5,372,n,10,'middle'); h.tx(148.5,386,a,7,'middle'); h.save(id+'_3')
+    pw=c['P'][3]-c['P'][2]; k=300/lw; h=H(297,420); h.add(pl,esc(k,x0,py,148.5,34,True)); h.tx(148.5,372,n,10,'middle'); h.tx(148.5,386,a,7,'middle')
+    if MAT: h.tx(148.5,397,MAT,6,'middle')
+    h.save(id+'_3')
     # 4 delante y detras
     fw=c['F'][1]-c['F'][0]; k=min(175/fw,c.get('alto',153)/(c['F'][3]-c['F'][2])); h=H(297,420); mx=fx
-    h.add(fr,esc(k,mx,c['F'][3],148.5,172)); h.li('M',(45,172),(252,172)); h.add(re_,esc(k,mx,c['R'][3],148.5,328)); h.li('M',(45,328),(252,328)); h.tx(45,372,n,10); h.tx(252,372,a,10,'end'); h.save(id+'_4')
+    h.add(fr,esc(k,mx,c['F'][3],148.5,172)); h.li('M',(45,172),(252,172)); h.add(re_,esc(k,mx,c['R'][3],148.5,328)); h.li('M',(45,328),(252,328)); h.tx(45,372,n,10); h.tx(252,372,a,10,'end')
+    if MAT: h.tx(252,385,MAT,7,'end')
+    h.save(id+'_4')
     # 5 completo
     h=H(420,297); vr=c.get('varilla',[])  # antena suelta: trazos finos que arrancan en esos puntos
     es=[g=='F' and len(p)<4 and any(np.abs(p[0]-v).max()<.02 and np.ptp(p,axis=0).max()>10 for v in vr) for g,p,_,_ in ENT]; print('varilla',sum(es),'de',len(vr))
@@ -147,6 +157,8 @@ for id,c in C.items():
     for A,t in T:
         m=re.search(r'rotate\((-?[\d.]+)',A.get('transform','')); t=t.replace('&amp;','&')
         h.tx(float(A['x']),float(A['y']),t,float(A['font-size']),A.get('text-anchor','start'),float(m[1]) if m else 0,FB if A.get('font-weight')=='bold' else FA)
+    # en el cajetín, como un campo más: parte en dos la casilla de la denominación
+    if MAT: h.li('F',(300,258),(300,267.5)); h.tx(301.5,260.4,'MATRÍCULA',1.5,font=FA); h.tx(301.5,265.6,MAT,2.7,font=FB)
     h.save(id+'_5',.72)
     # 6 rueda
     D,_=carga(c['det']); cr=c['rued']
@@ -165,4 +177,6 @@ for id,c in C.items():
         if r.max()<=c['llanta'] or np.ptp(r)<.5 or np.ptp(p,axis=0).max()<9: ru.append((g,p,cl,f))
     w=np.linspace(0,2*np.pi,181); ru.append(('G',np.c_[cr[0]+cr[2]*np.cos(w),cr[1]+cr[2]*np.sin(w)],True,False))
     k=112/cr[2]; h=H(297,420); h.add(ru,esc(k,cr[0],cr[1],148.5,160)); 
-    k2=110/lw; h.add(lat,esc(k2,x0,yg,36.5,374),.02); h.tx(260.5,366,n,min(8.5,8.5*106/FN.texto(n,8.5)[1]),'end'); h.tx(260.5,376,a,6.5,'end'); h.save(id+'_6')
+    k2=110/lw; h.add(lat,esc(k2,x0,yg,36.5,374),.02); h.tx(260.5,366,n,min(8.5,8.5*106/FN.texto(n,8.5)[1]),'end'); h.tx(260.5,376,a,6.5,'end')
+    if MAT: h.tx(260.5,385,MAT,5.5,'end')
+    h.save(id+'_6')

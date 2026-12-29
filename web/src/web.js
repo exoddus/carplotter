@@ -1,4 +1,4 @@
-import { COCHES, FORMATOS, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
+import { COCHES, FORMATOS, MATRICULA, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
 import { track } from './uso.js';
 
 const VERTICAL = [2, 3, 5];
@@ -81,8 +81,12 @@ function pintaHueco() {
   [$('#pregunta-titulo').textContent, $('#pregunta-texto').textContent] = PIDE(k);
   $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'El coche que quieras';
   $('#hueco-anio').textContent = campos.anio.value;
-  const m = campos.matricula.value.trim().toUpperCase(), placa = $('#hueco-matricula');
-  placa.textContent = m; placa.hidden = !m;
+  // La matrícula, donde la escribe el plotter en ese formato; en un coche que no está en la web, junto al año
+  const m = campos.matricula.value.trim().toUpperCase(), placa = $('#hueco-matricula'), [x, y, mm, al, campo] = MATRICULA[sel.formato], [an, al_] = VERTICAL.includes(sel.formato) ? [297, 420] : [420, 297];
+  placa.hidden = !m || !k; placa.className = campo ? 'campo' : ''; placa.textContent = m;
+  Object.assign(placa.style, { left: `${x / an * 100}%`, top: `${y / al_ * 100}%`, fontSize: `${mm / an * 100}cqw`, translate: `${{ start: 0, middle: -50, end: -100 }[al]}% -80%` });
+  if (k && m) img.alt += `, con la matrícula ${m}`;
+  if (!k && m) $('#hueco-anio').textContent = [campos.anio.value, m].filter(Boolean).join(' · ');
   $('#nota-caja').hidden = !campos.regalo.checked;
   $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}` + (sel.marco === 'sin' ? `: desde ${PRECIO[t]} €` : `: lámina desde ${PRECIO[t]} € más el marco, te digo el precio al contestarte`) + (campos.regalo.checked ? ', envuelto para regalo' : '');
 }
