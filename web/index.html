@@ -36,7 +36,14 @@
 
 <section id="formatos" class="elige-coche">
 <div class="tira-cab"><h2>Modelos disponibles</h2></div>
-<div id="coches" class="coches" role="group" aria-label="Coche"><!--balda--></div>
+<div class="filtros">
+<div class="epocas" role="group" aria-label="Época"><button type="button" data-epoca="" aria-pressed="true">Todos</button><button type="button" data-epoca="cla" aria-pressed="false">Clásicos</button><button type="button" data-epoca="ochenta" aria-pressed="false">Años 80 y 90</button><button type="button" data-epoca="mod" aria-pressed="false">Desde 2000</button>
+<label class="marcas"><span class="oculto">Marca</span><select id="marca"><option value="">Todas las marcas</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></label></div>
+<p class="cuenta"><span id="cuenta" aria-live="polite"></span> · <a href="#pedir">¿No está el tuyo?</a></p>
+</div>
+<div class="fila"><div id="coches" class="fichas" role="group" aria-label="Coche"><!--balda--></div></div>
+<div class="fila-pie" hidden><div class="barra" aria-hidden="true"><span></span></div><div class="flechas"><button type="button" aria-label="Coches anteriores" data-fila="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Coches siguientes" data-fila="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></button></div></div>
+<div class="vacio" hidden><p>Ese todavía no lo he dibujado</p><a class="negro" href="#pedir">Pídemelo</a></div>
 </section>
 </div>
 
@@ -45,6 +52,10 @@
 <div class="elige-cuadro"><button type="button" id="cuadro" class="marco"><img alt="" loading="lazy"><span class="sobre" aria-hidden="true"><span class="matricula" hidden></span></span></button>
 <a id="pedir-este" class="negro" href="#pedir">Pedir</a></div>
 <div class="elige-opciones">
+<!--selector--><div class="elige-coche-sel"><p>Coche</p>
+<button type="button" id="cambia-coche" aria-expanded="false" aria-controls="lista-coches"><i><img alt=""></i><span><b></b><small></small></span><span class="cambiar">Cambiar</span></button>
+<div id="lista-coches" class="desplegable" hidden><label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg><input type="search" id="busca-coche" aria-label="Buscar coche" placeholder="Busca marca, modelo o año" autocomplete="off"></label>
+<div class="opciones" role="group" aria-label="Coches"></div><p class="nada" hidden>No está. <a href="#pedir">Pídemelo y lo dibujo</a></p></div></div><!--/selector-->
 <div class="elige-vistas">
 <div id="vistas" class="vistas" role="group" aria-label="Formato"></div>
 <p id="texto-formato" aria-live="polite"></p></div>

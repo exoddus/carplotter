@@ -1,4 +1,4 @@
-import { COCHES, FORMATOS, MATRICULA, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
+import { COCHES, FORMATOS, MATRICULA, ORDEN, PARED, PIDE, V, nombre, silueta } from './coches.js';
 import { track } from './uso.js';
 
 const VERTICAL = [2, 3, 5];
@@ -48,6 +48,58 @@ $$('[data-mueve]').forEach((b) => b.addEventListener('click', () => {
   p.scrollBy({ left: b.dataset.d * p.clientWidth * .62, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }));
 
+// Fila de modelos: filtros por época y marca, flechas y barra que dice por dónde va
+const fila = $('#coches');
+if (fila) {
+  const caja = fila.parentElement, pie = $('.fila-pie'), barra = $('.barra span'), [atras, alante] = $$('[data-fila]'), fichas = $$('#coches a');
+  const filtro = { epoca: '', marca: '' }, suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const cuantos = {}; fichas.forEach((a) => { cuantos[a.dataset.marca] = (cuantos[a.dataset.marca] || 0) + 1; });
+  $('#marca').insertAdjacentHTML('beforeend', Object.keys(cuantos).sort((a, b) => a.localeCompare(b, 'es')).map((m) => `<option value="${m}">${m} (${cuantos[m]})</option>`).join(''));
+  const mide = () => {
+    const max = fila.scrollWidth - fila.clientWidth, vis = fila.clientWidth / fila.scrollWidth, pos = max > 0 ? fila.scrollLeft / max : 0, hay = max > 2;
+    pie.hidden = !hay; barra.style.width = `${vis * 100}%`; barra.style.marginLeft = `${pos * (1 - vis) * 100}%`;
+    atras.disabled = !hay || pos < .01; alante.disabled = !hay || pos > .99;
+    caja.classList.toggle('antes', !atras.disabled); caja.classList.toggle('despues', !alante.disabled);
+  };
+  const filtra = () => {
+    let n = 0;
+    fichas.forEach((a) => { const si = (!filtro.epoca || a.dataset.epoca === filtro.epoca) && (!filtro.marca || a.dataset.marca === filtro.marca); a.hidden = !si; n += si; });
+    $$('.epocas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.epoca === filtro.epoca));
+    $('#cuenta').textContent = n === fichas.length ? `${n} modelos` : `${n} de ${fichas.length} modelos`;
+    $('.vacio').hidden = n > 0; fila.scrollLeft = 0; mide();
+  };
+  $('.epocas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filtro.epoca = b.dataset.epoca; filtra(); track('filtra', { campo: 'epoca', valor: b.textContent }); });
+  $('#marca').addEventListener('change', (e) => { filtro.marca = e.target.value; filtra(); track('filtra', { campo: 'marca', valor: e.target.value || 'todas' }); });
+  [atras, alante].forEach((b) => b.addEventListener('click', () => fila.scrollBy({ left: b.dataset.fila * Math.max(192, fila.clientWidth - 240), behavior: suave() })));
+  fila.addEventListener('scroll', mide, { passive: true }); addEventListener('resize', mide);
+  filtra();
+}
+
+// Selector de coche junto al cuadro, con buscador y agrupado por marca (en las páginas de modelo no está)
+const cambia = $('#cambia-coche'), desplegable = $('#lista-coches');
+if (cambia) {
+  const busca = $('#busca-coche'), marcas = [...new Set(ORDEN.map((k) => COCHES[k].marca))].sort((a, b) => a.localeCompare(b, 'es'));
+  desplegable.querySelector('.opciones').innerHTML = marcas.map((m) => `<div class="grupo"><p>${m}</p>${ORDEN.filter((k) => COCHES[k].marca === m).map((k) => `<button type="button" data-elige="${k}"><i>${silueta(RAIZ, k)}</i><span>${COCHES[k].modelo}</span><small>${COCHES[k].anio}</small></button>`).join('')}</div>`).join('');
+  const buscaCoche = () => {
+    const q = busca.value.trim().toLowerCase(); let n = 0;
+    $$('#lista-coches .grupo').forEach((g) => { let en = 0; g.querySelectorAll('button').forEach((b) => { const c = COCHES[b.dataset.elige], si = !q || `${c.marca} ${c.modelo} ${c.anio}`.toLowerCase().includes(q); b.hidden = !si; en += si; }); g.hidden = !en; n += en; });
+    desplegable.querySelector('.nada').hidden = n > 0;
+  };
+  const despliega = (si) => { desplegable.hidden = !si; cambia.setAttribute('aria-expanded', si); if (si) busca.focus(); else { busca.value = ''; buscaCoche(); } };
+  cambia.addEventListener('click', () => despliega(desplegable.hidden));
+  busca.addEventListener('input', buscaCoche);
+  desplegable.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return despliega(false);
+    const b = e.target.closest('[data-elige]'); if (!b) return;
+    sel.coche = b.dataset.elige; despliega(false); cambia.focus(); elige('coche');
+    // La ficha elegida se pone a la vista en la fila de arriba, sin mover la página
+    const a = $(`#coches a[data-coche="${sel.coche}"]`);
+    if (fila && a && !a.hidden) fila.scrollTo({ left: a.offsetLeft - fila.offsetLeft - (fila.clientWidth - a.offsetWidth) / 2 });
+  });
+  document.addEventListener('click', (e) => { if (!desplegable.hidden && !e.target.closest('.elige-coche-sel')) despliega(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !desplegable.hidden) { despliega(false); cambia.focus(); } });
+}
+
 // Elegir coche, formato, papel y marco
 $('#vistas').innerHTML = FORMATOS.map((f, i) => `<button type="button" data-formato="${i}"><i class="${VERTICAL.includes(i) ? 'de-pie' : ''}"><img alt="" loading="lazy"></i><span>${f[0]}</span></button>`).join('');
 const campos = $('#ficha').elements;
@@ -55,6 +107,12 @@ function pinta() {
   const { coche: k, formato: f, papel } = sel, v = VERTICAL.includes(f), marca = (b, on) => b.setAttribute('aria-pressed', on);
   const pon = (img, src) => { if (img.getAttribute('src') !== src) img.src = src; };
   $$('#coches a').forEach((a) => { if (a.dataset.coche === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  if (cambia) {
+    const i = cambia.querySelector('i');
+    if (i.dataset.k !== k) { i.innerHTML = silueta(RAIZ, k); i.dataset.k = k; }
+    cambia.querySelector('b').textContent = nombre(k); cambia.querySelector('small').textContent = COCHES[k].anio;
+    $$('[data-elige]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.elige === k));
+  }
   $$('[data-formato]').forEach((b, i) => { marca(b, i === f); visteDe(b.firstChild, papel); pon(b.querySelector('img'), lamina(k, i)); });
   $$('[data-papel]').forEach((b) => marca(b, b.dataset.papel === papel));
   $$('[data-tipo]').forEach((b) => marca(b, b.dataset.tipo === sel.marco));
