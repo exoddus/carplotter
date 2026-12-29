@@ -4,18 +4,18 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/manrope-normal-latin-xn7gYHE4.woff2) format('woff2')}
 body{margin:0;background:#fafaf7}
 a{color:inherit;text-underline-offset:4px}a:hover{color:#1e3fbf}
-.s{--borde:clamp(20px,5vw,80px);--papel-azul:#2b3757;--papel-crema:#f3e8cf;--ink:#111214;--gris:#5b5d64;color:var(--ink);background:#fafaf7;font:400 17px/1.55 Manrope,system-ui,sans-serif;overflow:hidden}
+.s{--borde:clamp(20px,5vw,80px);--lado:max(var(--borde),calc((100% - 1336px)/2));--papel-azul:#2b3757;--papel-crema:#f3e8cf;--ink:#111214;--gris:#5b5d64;color:var(--ink);background:#fafaf7;font:400 17px/1.55 Manrope,system-ui,sans-serif;overflow:hidden}
 .s *{box-sizing:border-box}.s h1,.s h2,.s h3,.s p{margin:0}
 .s h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(48px,4.9vw,72px);line-height:1.02;text-wrap:balance}.s h1 em{color:#1e3fbf}
 .s h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:clamp(38px,4vw,60px);line-height:1.02;text-wrap:balance}
 .s button,.s input,.s select,.s textarea{font:inherit;color:inherit}.s button{cursor:pointer}
 .s :focus-visible{outline:2px solid #1e3fbf;outline-offset:4px}
-.cab{padding-inline:clamp(20px,5vw,80px);min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;font-size:14px;font-weight:500}.cab a,.pie a{text-decoration:none;padding-block:12px}.cab nav{display:flex;gap:32px}.cab nav a:hover,.cab [aria-current],.pie nav a:hover{text-decoration:underline;text-underline-offset:6px}.cab button{display:none;border:0;background:none;min-height:44px;padding:0}
+.cab{padding-inline:var(--lado);min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;font-size:14px;font-weight:500}.cab a,.pie a{text-decoration:none;padding-block:12px}.cab nav{display:flex;gap:32px}.cab nav a:hover,.cab [aria-current],.pie nav a:hover{text-decoration:underline;text-underline-offset:6px}.cab button{display:none;border:0;background:none;min-height:44px;padding:0}
 .sello{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;font-size:22px;line-height:1;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .pie{padding:56px clamp(20px,5vw,80px);display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;font-size:14px;border-top:1px solid #e3e3dd}.pie nav{display:grid;justify-items:start;align-content:start}.pie nav a{padding-block:7px}.pie p{color:var(--gris);max-width:34ch;font-size:16px;margin-top:8px}
 /* Una sola pared: arriba los cuadros, fijos, y debajo la balda con los coches */
 .pared{position:relative;display:flow-root;background:radial-gradient(44vw 600px at 65.5% 30px,#fff,#fff0),linear-gradient(#f1f1ec,#ecece7)}
-.portada{display:grid;grid-template-columns:minmax(290px,.448fr) minmax(0,1fr);gap:clamp(32px,4.7vw,68px);padding:44px var(--borde) 72px;align-items:center}
+.portada{display:grid;grid-template-columns:minmax(290px,.448fr) minmax(0,1fr);gap:clamp(32px,4.7vw,68px);padding:44px var(--lado) 72px;align-items:center}
 .texto{max-width:430px}.texto strong{color:var(--ink);font-weight:700}.texto p{margin:20px 0 28px;color:#5b5d64}
 /* Con estas columnas, el cuadro grande mide lo mismo de alto que los otros tres juntos (todos son A3/A4: 1,414) */
 .cuadros{--g:clamp(14px,1.67vw,24px);--col:calc((100% - 1.414*var(--g))/3);display:grid;grid-template-columns:minmax(0,1fr) repeat(2,calc((var(--col) - var(--g))/2));gap:var(--g);align-items:start;align-content:start;justify-self:end;width:100%;max-width:1000px}
