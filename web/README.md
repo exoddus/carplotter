@@ -35,6 +35,7 @@ incluyen nada de lo que se escribe en la ficha.
 - **Papel:** blanco, crema y azul (`PAPELES` en `src/web.js`; colores `--papel-crema` y `--papel-azul` en `src/estilo.css`). Las láminas son de tinta negra; sobre azul se invierten a blanco. Para añadir otro: `PAPELES`, `visteDe`, la muestra en `index.html`, la opción del formulario y su color.
 - **Marco:** negro, madera oscura, madera clara o sin marco (`MARCOS`).
 - **Configurador en móvil (hasta 820 px):** el cuadro, «Pedir», los diseños, el papel y el marco tienen que caber en una pantalla sin hacer scroll, también a 375 × 553. `--h` reserva el mismo alto para cuadros verticales y apaisados, para que nada salte.
+- **Pedido:** junto a la ficha se ve el cuadro elegido; si la marca y el modelo no son de un coche de `COCHES`, sale el marco con lo escrito (`pintaHueco` en `src/web.js`).
 - **Precios:** la web no los enseña; se dan al contestar el pedido.
 - **Buscadores:** título, descripción, canonical y datos estructurados en `index.html`. El sitemap propio (`/coches/sitemap.xml`) se anuncia en el `robots.txt` del estudio.
 
