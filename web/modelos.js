@@ -2,7 +2,7 @@
 // quedándose con las partes que comparten, marcadas ahí con <!--nombre--> … <!--/nombre-->.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { COCHES, ORDEN, V, balda, nombre, pared } from './src/coches.js';
+import { COCHES, ORDEN, PIDE, V, balda, nombre, pared } from './src/coches.js';
 
 const WEB = 'https://drawnbypen.com', RAIZ = '/coches/';
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -25,8 +25,8 @@ export function modelo(html, k) {
     .replace(/<link rel="canonical"[^>]*>\s*/, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, '').trim();
   const elige = cambia(cambia(parte(html, 'elige'), '<div class="elige-opciones">', `<div class="elige-opciones">\n<div class="modelo-texto"><h1>${esc(n)}</h1><p>${esc(c.texto)}</p></div>`),
     'id="cuadro" class="marco"><img alt="" loading="lazy">', `id="cuadro" class="marco az"><img src="${RAIZ}img/${k}_5.svg${V}" alt="Plano de un ${esc(n)}, plano completo" fetchpriority="high">`);
-  const pedir = cambia(cambia(parte(html, 'pedir'), '<h2>¿No está el que buscas?</h2>', `<h2>Pide tu ${esc(n)}</h2>`),
-    '<p>Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.</p>', '<p>Si el tuyo es de otra versión o de otro año, dímelo y lo dibujo.</p>');
+  const pedir = cambia(cambia(parte(html, 'pedir'), `>${PIDE()[0]}</h2>`, `>${esc(PIDE(k)[0])}</h2>`),
+    `>${PIDE()[1]}</p>`, `>${PIDE(k)[1]}</p>`);
   const fotos = c.fotos ? `<section class="modelo-fotos" id="fotos" aria-label="Fotos del cuadro">${c.fotos.map(([f, alt]) => `<button type="button"><img src="${RAIZ}img/${f}.webp" alt="${esc(alt)}" loading="lazy"></button>`).join('')}</section>\n` : '';
   return limpia(`<!doctype html>
 <html lang="es">

@@ -3,6 +3,8 @@
 // compartir (og-<clave>.jpg, con herramientas/og.mjs).
 // w: ancho del dibujo en mm a escala 1:20, para que guarden su tamaño real entre ellos. ruta: /coches/<ruta>/, no la cambies.
 // texto y datos: salen de la ficha técnica del propio plano. fotos: fotos reales de ese cuadro, si las hay.
+// Título y texto junto a la ficha del pedido: con un coche de los de la web y con otro. El segundo es el que trae index.html.
+export const PIDE = (k) => k ? [`Pide tu ${nombre(k)}`, 'Si el tuyo es de otra versión o de otro año, dímelo y lo dibujo.'] : ['¿No está el que buscas?', 'Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.'];
 export const COCHES = {
   gt3: { marca: 'Porsche', modelo: '911 GT3 RS', anio: '2022', w: 231.1, ruta: 'porsche-911-gt3-rs',
     texto: 'Plano técnico del 911 GT3 RS de 2022, generación 992, dibujado a pluma por encargo.',

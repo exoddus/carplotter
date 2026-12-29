@@ -1,4 +1,4 @@
-import { COCHES, FORMATOS, ORDEN, PARED, V, nombre } from './coches.js';
+import { COCHES, FORMATOS, ORDEN, PARED, PIDE, V, nombre } from './coches.js';
 import { track } from './uso.js';
 
 const VERTICAL = [2, 3, 5];
@@ -66,12 +66,18 @@ function pinta() {
   campos.formato.value = f; campos.papel.value = papel; campos.marco.value = sel.marco;
   pintaHueco();
 }
+// El coche escrito en la ficha, si es uno de los de la web
+const deLaWeb = () => ORDEN.find((k) => COCHES[k].marca === campos.marca.value.trim() && COCHES[k].modelo === campos.modelo.value.trim());
 // Lo elegido, dicho con palabras, para los eventos de uso
 const elegido = () => ({ coche: nombre(sel.coche), formato: FORMATOS[sel.formato][0], papel: PAPELES[sel.papel], marco: sel.marco });
 function elige(campo) { pinta(); track('elige', { campo, valor: elegido()[campo] }); }
 function pintaHueco() {
-  const h = $('#hueco'), t = campos.tamano.value;
+  const h = $('#hueco'), t = campos.tamano.value, k = deLaWeb(), img = $('#hueco-plano');
   h.className = 'marco hueco' + (VERTICAL.includes(sel.formato) ? ' vert' : '') + (t === 'A4' ? ' a4' : ''); visteDe(h, sel.papel);
+  // Un coche de la web se ve tal como se ha elegido; de otro, solo su nombre dentro del marco
+  img.hidden = !k; $('#hueco-texto').hidden = !!k;
+  if (k) { const src = lamina(k, sel.formato); if (img.getAttribute('src') !== src) img.src = src; img.alt = `Plano de un ${nombre(k)}, ${FORMATOS[sel.formato][0].toLowerCase()}, papel ${PAPELES[sel.papel]}, ${MARCOS[sel.marco]}`; }
+  [$('#pregunta-titulo').textContent, $('#pregunta-texto').textContent] = PIDE(k);
   $('#hueco-coche').textContent = `${campos.marca.value} ${campos.modelo.value}`.trim() || 'Tu coche';
   $('#hueco-anio').textContent = campos.anio.value || 'Su año';
   $('#resumen').textContent = `${t} ${MARCOS[sel.marco]}`;
@@ -153,7 +159,7 @@ function mensaje() {
 $('#ficha').addEventListener('submit', (e) => {
   e.preventDefault(); const t = encodeURIComponent(mensaje());
   // Del coche solo se cuenta si es uno de los de la web; lo escrito a mano se queda en la ficha
-  const suyo = ORDEN.find((k) => COCHES[k].marca === campos.marca.value.trim() && COCHES[k].modelo === campos.modelo.value.trim());
+  const suyo = deLaWeb();
   track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
   if (e.submitter?.value === 'correo') {
     location.href = `mailto:hello@drawnbypen.com?subject=${encodeURIComponent('Quiero un plano')}&body=${t}`;
