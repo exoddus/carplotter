@@ -45,12 +45,17 @@ export const COCHES = {
     texto: 'Plano técnico del primer Golf GTI, de 1976 y tres puertas, dibujado a pluma por encargo.',
     datos: [['Motor', '4 cilindros, transversal, inyección'], ['Cilindrada', '1588 cm³'], ['Potencia', '110 CV a 6100 r/min'], ['Longitud', '3725 mm'], ['Batalla', '2400 mm'], ['Cambio', 'Manual de 4 velocidades']] }
 };
-// Orden en la balda: de seis en seis en pantalla ancha, una fila seguida en móvil
+// Orden de la fila de /coches/ y de la balda de «Otros coches»
 export const ORDEN = ['gt3', 'f40', 'delta', 'm3', 'countach', 'supra', 'gti', '127', 'r4', '850', 'golf', 's60r'];
 export const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
 export const nombre = (k) => `${COCHES[k].marca} ${COCHES[k].modelo}`;
 /** La tira de coches sobre la balda. En /coches/ el clic elige (web.js); en las páginas de modelo, los enlaces llevan a los otros. */
 export const balda = (raiz, claves = ORDEN) => claves.map((k) => `<a href="${raiz}${COCHES[k].ruta}/" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="${raiz}img/${k}_lat.svg${V}" alt="" loading="lazy"></i><span>${nombre(k)}</span></a>`).join('');
+export const EPOCA = (anio) => anio < 1980 ? 'cla' : anio < 2000 ? 'ochenta' : 'mod';
+const ancho = (k) => `${(COCHES[k].w / 2.4).toFixed(1)}%`; // la silueta a escala: 240 mm llenan la ficha
+export const silueta = (raiz, k) => `<img src="${raiz}img/${k}_lat.svg${V}" alt="" loading="lazy" style="width: ${ancho(k)}">`;
+/** La fila de fichas de /coches/: el clic elige (web.js), con época y marca para los filtros. */
+export const fichas = (raiz, claves = ORDEN) => claves.map((k) => { const c = COCHES[k]; return `<a href="${raiz}${c.ruta}/" data-coche="${k}" data-epoca="${EPOCA(c.anio)}" data-marca="${c.marca}"><i>${silueta(raiz, k)}</i><span>${c.marca} · ${c.anio}</span><b>${c.modelo}</b></a>`; }).join('');
 export const FORMATOS = [
   ['Perfil', 'El coche de lado y nada más.'], ['Perfil con medidas', 'De lado, con cotas y cuatro datos del motor.'], ['Desde arriba', 'La planta, en vertical.'],
   ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']

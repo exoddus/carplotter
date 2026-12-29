@@ -2,14 +2,14 @@
 // quedándose con las partes que comparten, marcadas ahí con <!--nombre--> … <!--/nombre-->.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { COCHES, ORDEN, PIDE, V, balda, nombre, pared } from './src/coches.js';
+import { COCHES, ORDEN, PIDE, V, balda, fichas, nombre, pared } from './src/coches.js';
 
 const WEB = 'https://drawnbypen.com', RAIZ = '/coches/';
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const parte = (html, n) => { const m = html.match(new RegExp(`<!--${n}-->([\\s\\S]*?)<!--/${n}-->`)); if (!m) throw new Error(`Falta la parte «${n}» en index.html`); return m[1]; };
 const cambia = (t, a, b) => { if (!t.includes(a)) throw new Error(`No encuentro en index.html: ${a}`); return t.replace(a, () => b); };
 const limpia = (html) => html.replace(/<!--\/?[a-z]+-->/g, '');
-export const completa = (html) => limpia(cambia(cambia(html, '<!--cuadros-->', pared(RAIZ)), '<!--balda-->', balda(RAIZ)));
+export const completa = (html) => limpia(cambia(cambia(html, '<!--cuadros-->', pared(RAIZ)), '<!--balda-->', fichas(RAIZ)));
 
 export function modelo(html, k) {
   const c = COCHES[k], n = nombre(k), url = `${WEB}${RAIZ}${c.ruta}/`, og = `${WEB}${RAIZ}img/og-${k}.jpg`;
@@ -23,7 +23,8 @@ export function modelo(html, k) {
   const cabeza = html.match(/<head>([\s\S]*?)<\/head>/)[1]
     .replace(/<title>[\s\S]*?<\/title>/, '').replace(/<meta (name="(description|twitter:[^"]*|theme-color)"|property="og:[^"]*")[^>]*>\s*/g, '')
     .replace(/<link rel="canonical"[^>]*>\s*/, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, '').trim();
-  const elige = cambia(cambia(parte(html, 'elige'), '<div class="elige-opciones">', `<div class="elige-opciones">\n<div class="modelo-texto"><h1>${esc(n)}</h1><p>${esc(c.texto)}</p></div>`),
+  // En la página de un modelo el coche ya está elegido: sin el selector
+  const elige = cambia(cambia(parte(html, 'elige').replace(/<!--selector-->[\s\S]*?<!--\/selector-->/, ''), '<div class="elige-opciones">', `<div class="elige-opciones">\n<div class="modelo-texto"><h1>${esc(n)}</h1><p>${esc(c.texto)}</p></div>`),
     'id="cuadro" class="marco"><img alt="" loading="lazy">', `id="cuadro" class="marco az"><img src="${RAIZ}img/${k}_5.svg${V}" alt="Plano de un ${esc(n)}, plano completo" fetchpriority="high">`);
   const pedir = cambia(cambia(parte(html, 'pedir'), `>${PIDE()[0]}</h2>`, `>${esc(PIDE(k)[0])}</h2>`),
     `>${PIDE()[1]}</p>`, `>${PIDE(k)[1]}</p>`);
