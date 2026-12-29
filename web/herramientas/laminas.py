@@ -1,12 +1,17 @@
 """Saca los seis formatos y las vistas sueltas de cada coche a partir de sus planos en C:/Projects/plotter (solo lectura).
-Uso: py -3.10 laminas.py   (necesita numpy). Escribe en ../../recursos/laminas. Adaptado de plotter/web/propuestas/arte.py."""
+Uso: py -3.10 laminas.py [clave…]   (necesita numpy). Escribe en ../../recursos/laminas. Otras carpetas: PLANOS (la de los
+planos), FUENTES (con bahnschrift.ttf, arial.ttf y arialbd.ttf) y SALIDA, terminadas en /. Adaptado de plotter/web/propuestas/arte.py."""
 import re,sys,os,numpy as np
 from letra import Letra
-AQUI=os.path.dirname(os.path.abspath(__file__)); OUT=AQUI+'/../../recursos/laminas/'; PL='C:/Projects/plotter/'
-FN=Letra('C:/Windows/Fonts/bahnschrift.ttf'); FA=Letra('C:/Windows/Fonts/arial.ttf'); FB=Letra('C:/Windows/Fonts/arialbd.ttf')
+AQUI=os.path.dirname(os.path.abspath(__file__)); OUT=os.environ.get('SALIDA',AQUI+'/../../recursos/laminas/'); PL=os.environ.get('PLANOS','C:/Projects/plotter/'); FU=os.environ.get('FUENTES','C:/Windows/Fonts/')
+FN=Letra(FU+'bahnschrift.ttf'); FA=Letra(FU+'arial.ttf'); FB=Letra(FU+'arialbd.ttf')
 W={'G':.8,'M':.42,'F':.24}
 D=PL+'Lancia Delta HF Integrale Grupo A 1992/planos/'; G=PL+'Volkswagen Golf R32 Mk4/planos/'; S=PL+'Seat 127 1972/planos/'
+planos=lambda d,det:dict(gen=PL+d+'/planos/01_general.svg',det=PL+d+'/planos/'+det+'.svg')
 # L, F, R, P: ventana de cada vista en la lámina general (x0, x1, y0, y1). rued: centro y radio del neumático en la de detalles; llanta: radio de la llanta.
+# varilla: puntos donde arranca la antena suelta, para quitarla del plano completo. cota: x donde empieza la cota de longitud, si algo sobresale por delante.
+# eje: x de la vista frontal e y de la planta por donde pasa el eje del coche, si un solo retrovisor lo descentra. vias: ancho de vía (mm), para quitar
+# los ejes de las ruedas de frente. alto: altura máxima de cada cara en la lámina 4.
 C={
  'delta':dict(gen=D+'01_general.svg',det=D+'02_detalles_1.svg',rued=(89.6,215.4,58.8),llanta=43,varilla=[(190.22,44.87),(190.22,185.03),(350.78,44.87),(350.78,153.59)],
    L=(42,237.1,41.9,112.17),F=(304.6,396.9,41.9,112.17),R=(304.6,396.9,153.6,223.84),P=(42,237.1,138.9,231.1),dl=764,b=2480,l=3900,h=1405,n='Lancia Delta HF Integrale',a='1992',t=['4 cil. turbo, 16 v','1.995 cm³','330 CV']),
@@ -14,6 +19,18 @@ C={
    L=(41.4,250.9,43.1,114.19),F=(298.6,396.9,43.1,114.19),R=(298.6,396.9,156.8,227.87),P=(41.4,250.9,139.6,237.8),dl=872,b=2511,l=4176,h=1419,n='Volkswagen Golf R32',a='2002',t=['VR6, 24 válvulas','3.189 cm³','241 CV']),
  '127':dict(gen=S+'01_general.svg',det=S+'03_detalles_zaga.svg',rued=(87,221.7,53.5),llanta=36,
    L=(42,221.8,39.6,106.22),F=(320.4,396.9,39.6,106.22),R=(320.4,396.9,145.3,211.94),P=(42,221.8,149.2,225.7),dl=648,b=2225,l=3595,h=1330,n='Seat 127',a='1972',t=['4 cilindros','903 cm³','47 CV']),
+ 'm3':dict(planos('BMW M3 E30 Sport Evolution 1990','03_detalles_2'),rued=(108.7,104,76.1),llanta=58.7,varilla=[(140.64,41.85),(351.94,41.85),(351.94,151.79)],
+   L=(42,259.5,43.1,110.44),F=(307.1,396.8,43.1,110.44),R=(307.1,396.8,153.05,220.4),P=(42,259.5,140.3,230.1),dl=786,b=2562,l=4346,h=1346,n='BMW M3 E30',a='1990',t=['4 cil. en línea, 16 v','2.467 cm³','238 CV']),
+ 'f40':dict(planos('Ferrari F40 1987','03_detalles_2'),rued=(95.2,91.2,62.8),llanta=46.2,
+   L=(42,260,35.05,91.25),F=(296.2,396.8,35.05,91.25),R=(296.2,396.8,125.8,182),P=(42,260,127.3,228),vias=(1594,1606),dl=1047,b=2450,l=4357,h=1124,n='Ferrari F40',a='1987',t=['V8 biturbo, 32 v','2.936 cm³','478 CV']),
+ 'countach':dict(planos('Lamborghini Countach LP400 1974','03_detalles_2'),rued=(95,93.8,62),llanta=43.6,
+   L=(42,248.1,39.8,90.38),F=(304.8,396.8,39.8,90.38),R=(304.8,396.8,129.7,180.26),P=(42,248.1,133.6,225.6),dl=910,b=2450,l=4122,h=1011,n='Lamborghini Countach LP400',a='1974',t=['V12 a 60°','3.929 cm³','375 CV']),
+ 'r4':dict(planos('Renault 4 GTL 1984','04_detalles_rueda_y_costado'),rued=(123.7,119.7,91),llanta=65,
+   L=(42,225.45,34.2,110.4),F=(313.6,396.8,34.2,110.4),R=(313.6,396.8,144.05,220.25),P=(42,225.45,145.2,228.4),alto=144,dl=526,b=2401,l=3669,h=1523,n='Renault 4 GTL',a='1984',t=['4 cilindros','1.108 cm³','34 CV']),
+ 'supra':dict(planos('Toyota Supra RZ JZA80 1993','04_detalles_3'),rued=(111.2,107,78.9),llanta=58.7,cota=42,
+   L=(41,268,33.3,97.02),F=(298.4,396.8,33.3,97.02),R=(298.4,396.8,129.8,193.55),P=(41,268,130.45,228.85),dl=964,b=2550,l=4520,h=1275,n='Toyota Supra RZ',a='1993',t=['6 cil. biturbo, 24 v','2.997 cm³','280 CV']),
+ 'gti':dict(planos('Volkswagen Golf GTI Mk1 1976','03_detalles_2'),rued=(105,98,71.9),llanta=53.3,varilla=[(93.52,61.29),(387.34,61.29),(320.74,160.7)],
+   L=(42,225.45,37.7,107.38),F=(313.3,396.8,37.7,107.38),R=(311.3,394.8,144.55,214.27),P=(42,225.45,144.2,227.7),eje=(354.04,184.96),dl=703,b=2400,l=3669,h=1394,n='Volkswagen Golf GTI Mk1',a='1976',t=['4 cil., inyección','1.588 cm³','110 CV']),
 }
 def trazo(g,w,ancho,suelo):
     # En pantalla el trazo real se queda en décimas de píxel y se ve gris y borroso: se le pone un mínimo en píxeles.
@@ -91,15 +108,15 @@ def sin_antena(L,V):
 SOLO=sys.argv[1:]
 for id,c in C.items():
     if SOLO and id not in SOLO: continue
-    L,T=carga(c['gen']); ENT=L; L=sin_antena(L,c.get('antena',[])); x0,x1,y0,yg=c['L']; ax=[x0+c['dl']/20+.0,x0+(c['dl']+c['b'])/20]
+    L,T=carga(c['gen']); ENT=L; L=sin_antena(L,c.get('antena',[])); x0,x1,y0,yg=c['L']; xc=c.get('cota',x0); ax=[xc+c['dl']/20+.0,xc+(c['dl']+c['b'])/20]
     # centros reales de rueda: segmentos de eje
     cxw=sorted({round(p[0,0],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,0]-p[1,0])<.002 and min(abs(p[0,0]-a) for a in ax)<1.2 and y0<p[:,1].mean()<yg+6 and abs(p[0,1]-p[1,1])>1.5})
     cyw=sorted({round(p[0,1],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,1]-p[1,1])<.002 and any(abs(p[:,0].mean()-a)<20 for a in ax) and yg-20<p[0,1]<yg-12})
     print(id,'ejes',cxw,cyw)
     lat=rec(L,c['L'],cxw,cyw)
-    fx=(c['F'][0]+c['F'][1])/2; cen=sorted({round(p[0,0],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,0]-p[1,0])<.002 and abs(p[0,0]-fx)<.6})
+    fx=c.get('eje',[(c['F'][0]+c['F'][1])/2])[0]; vias=[fx+z*v/40 for v in c.get('vias',[]) for z in(-1,1)]; cen=vias+sorted({round(p[0,0],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,0]-p[1,0])<.002 and abs(p[0,0]-fx)<.6})
     fr=rec(L,c['F'],cen); re_=rec(L,c['R'],cen)
-    py=(c['P'][2]+c['P'][3])/2; ce2=sorted({round(p[0,1],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,1]-p[1,1])<.002 and abs(p[0,1]-py)<.8})
+    py=c.get('eje',[0,(c['P'][2]+c['P'][3])/2])[1]; ce2=sorted({round(p[0,1],2) for g,p,_,_ in L if len(p)==2 and abs(p[0,1]-p[1,1])<.002 and abs(p[0,1]-py)<.8})
     pl=rec(L,c['P'],None,ce2)
     lw=x1-x0; lh=yg-y0; n=c['n']; a=c['a']
     # sueltas
@@ -109,23 +126,23 @@ for id,c in C.items():
     k=330/lw; h=H(420,297); h.add(lat,esc(k,x0,yg,45,178)); h.li('M',(30,178),(390,178)); h.tx(45,205,n,9); h.tx(375,205,a,9,'end'); h.save(id+'_1')
     # 2 medidas
     k=300/lw; h=H(420,297); X=52; Y=150; h.add(lat,esc(k,x0,yg,X,Y)); h.li('M',(X-14,Y),(X+300+26,Y))
-    kk=300/c['l']; r1=X+c['dl']*kk; r2=r1+c['b']*kk; YD=Y+17
-    for x in(X,X+300,r1,r2): h.li('F',(x,Y+3),(x,YD+(17 if x in(X,X+300) else 3)))
-    dim(h,r1,r2,YD,'%d'%c['b']); dim(h,X,r1,YD,'%d'%c['dl']); dim(h,r2,X+300,YD,'%d'%(c['l']-c['b']-c['dl'])); dim(h,X,X+300,YD+14,'%d mm'%c['l'])
-    xr=X+300+16; yt=Y-c['h']*kk; h.li('F',(xr,yt-2),(xr,Y+2)); h.li('F',(X+190,yt),(xr+3,yt))
+    kk=k/20 if 'cota' in c else 300/c['l']; X+=(xc-x0)*k; Z=X+c['l']*kk; r1=X+c['dl']*kk; r2=r1+c['b']*kk; YD=Y+17
+    for x in(X,Z,r1,r2): h.li('F',(x,Y+3),(x,YD+(17 if x in(X,Z) else 3)))
+    dim(h,r1,r2,YD,'%d'%c['b']); dim(h,X,r1,YD,'%d'%c['dl']); dim(h,r2,Z,YD,'%d'%(c['l']-c['b']-c['dl'])); dim(h,X,Z,YD+14,'%d mm'%c['l'])
+    xr=Z+16; yt=Y-c['h']*kk; h.li('F',(xr,yt-2),(xr,Y+2)); h.li('F',(X+190,yt),(xr+3,yt))
     for y in(yt,Y): h.li('M',(xr-1.3,y+1.3),(xr+1.3,y-1.3))
     h.tx(xr-2,(yt+Y)/2,'%d'%c['h'],4.6,'middle',-90)
-    h.li('G',(18,18),(402,18),(402,279),(18,279),(18,18)); h.li('M',(18,238),(402,238)); h.tx(30,262,n,12); h.li('M',(190,238),(190,279))
+    h.li('G',(18,18),(402,18),(402,279),(18,279),(18,18)); h.li('M',(18,238),(402,238)); h.tx(30,262,n,min(12,12*150/FN.texto(n,12)[1])); h.li('M',(190,238),(190,279))
     for i,(q,z) in enumerate(zip(('Motor','Cilindrada','Potencia','Año'),c['t']+[a])): h.tx(200+i*54-(0),252,q,4.2); h.tx(200+i*54,266,z,5.2)
     h.save(id+'_2')
     # 3 desde arriba
-    pw=c['P'][3]-c['P'][2]; k=300/lw; h=H(297,420); h.add(pl,esc(k,x0,(c['P'][2]+c['P'][3])/2,148.5,34,True)); h.tx(148.5,372,n,10,'middle'); h.tx(148.5,386,a,7,'middle'); h.save(id+'_3')
+    pw=c['P'][3]-c['P'][2]; k=300/lw; h=H(297,420); h.add(pl,esc(k,x0,py,148.5,34,True)); h.tx(148.5,372,n,10,'middle'); h.tx(148.5,386,a,7,'middle'); h.save(id+'_3')
     # 4 delante y detras
-    fw=c['F'][1]-c['F'][0]; k=175/fw; h=H(297,420); mx=fx
+    fw=c['F'][1]-c['F'][0]; k=min(175/fw,c.get('alto',153)/(c['F'][3]-c['F'][2])); h=H(297,420); mx=fx
     h.add(fr,esc(k,mx,c['F'][3],148.5,172)); h.li('M',(45,172),(252,172)); h.add(re_,esc(k,mx,c['R'][3],148.5,328)); h.li('M',(45,328),(252,328)); h.tx(45,372,n,10); h.tx(252,372,a,10,'end'); h.save(id+'_4')
     # 5 completo
     h=H(420,297); vr=c.get('varilla',[])  # antena suelta: trazos finos que arrancan en esos puntos
-    es=[g=='F' and len(p)<4 and any(np.abs(p[0]-v).max()<.02 and np.ptp(p,axis=0).max()>11 for v in vr) for g,p,_,_ in ENT]; print('varilla',sum(es),'de',len(vr))
+    es=[g=='F' and len(p)<4 and any(np.abs(p[0]-v).max()<.02 and np.ptp(p,axis=0).max()>10 for v in vr) for g,p,_,_ in ENT]; print('varilla',sum(es),'de',len(vr))
     h.add([q for q,e in zip(ENT,es) if not e],lambda p:p)
     for A,t in T:
         m=re.search(r'rotate\((-?[\d.]+)',A.get('transform','')); t=t.replace('&amp;','&')
@@ -148,4 +165,4 @@ for id,c in C.items():
         if r.max()<=c['llanta'] or np.ptp(r)<.5 or np.ptp(p,axis=0).max()<9: ru.append((g,p,cl,f))
     w=np.linspace(0,2*np.pi,181); ru.append(('G',np.c_[cr[0]+cr[2]*np.cos(w),cr[1]+cr[2]*np.sin(w)],True,False))
     k=112/cr[2]; h=H(297,420); h.add(ru,esc(k,cr[0],cr[1],148.5,160)); 
-    k2=110/lw; h.add(lat,esc(k2,x0,yg,36.5,374),.02); h.tx(260.5,366,n,8.5,'end'); h.tx(260.5,376,a,6.5,'end'); h.save(id+'_6')
+    k2=110/lw; h.add(lat,esc(k2,x0,yg,36.5,374),.02); h.tx(260.5,366,n,min(8.5,8.5*106/FN.texto(n,8.5)[1]),'end'); h.tx(260.5,376,a,6.5,'end'); h.save(id+'_6')

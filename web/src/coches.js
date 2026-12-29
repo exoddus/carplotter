@@ -25,9 +25,28 @@ export const COCHES = {
     fotos: [['estante-127', 'Plano azul de un Seat 127, delante y detrás, con marco de madera oscura en un estante, junto a una orquídea'], ['detalle-127', 'Seat 127 dibujado con tinta blanca sobre papel azul, con los tres bolígrafos usados encima']] },
   s60r: { marca: 'Volvo', modelo: 'S60 R', anio: '2004', w: 232.8, ruta: 'volvo-s60-r',
     texto: 'Plano técnico del S60 R de 2004, dibujado a pluma por encargo.',
-    datos: [['Motor', '5 cilindros en línea, turbo'], ['Cilindrada', '2521 cm³'], ['Potencia', '300 CV a 5500 r/min'], ['Longitud', '4606 mm'], ['Batalla', '2715 mm'], ['Peso', '1637 kg']] }
+    datos: [['Motor', '5 cilindros en línea, turbo'], ['Cilindrada', '2521 cm³'], ['Potencia', '300 CV a 5500 r/min'], ['Longitud', '4606 mm'], ['Batalla', '2715 mm'], ['Peso', '1637 kg']] },
+  m3: { marca: 'BMW', modelo: 'M3 E30', anio: '1990', w: 219.5, ruta: 'bmw-m3-e30',
+    texto: 'Plano técnico del M3 E30 Sport Evolution de 1990, la serie de 600 unidades, dibujado a pluma por encargo.',
+    datos: [['Motor', 'S14, 4 cilindros en línea, 16 válvulas'], ['Cilindrada', '2467 cm³'], ['Potencia', '238 CV a 7000 r/min'], ['Longitud', '4345 mm'], ['Batalla', '2562 mm'], ['Peso', '1200 kg']] },
+  f40: { marca: 'Ferrari', modelo: 'F40', anio: '1987', w: 220, ruta: 'ferrari-f40',
+    texto: 'Plano técnico del F40 de 1987, primera serie, dibujado a pluma por encargo.',
+    datos: [['Motor', 'V8 a 90°, central, dos turbos'], ['Cilindrada', '2936 cm³'], ['Potencia', '478 CV a 7000 r/min'], ['Longitud', '4358 mm'], ['Batalla', '2450 mm'], ['Velocidad máxima', '324 km/h']] },
+  countach: { marca: 'Lamborghini', modelo: 'Countach LP400', anio: '1974', w: 208.1, ruta: 'lamborghini-countach-lp400',
+    texto: 'Plano técnico del Countach LP400 «Periscopio» de 1974, con carrocería de Bertone, dibujado a pluma por encargo.',
+    datos: [['Motor', 'V12 a 60°, central'], ['Cilindrada', '3929 cm³'], ['Potencia', '375 CV a 8000 r/min'], ['Longitud', '4140 mm'], ['Batalla', '2450 mm'], ['Peso', '1300 kg']] },
+  r4: { marca: 'Renault', modelo: '4 GTL', anio: '1984', w: 185.5, ruta: 'renault-4-gtl',
+    texto: 'Plano técnico del Renault 4 GTL de cinco puertas, de 1984, dibujado a pluma por encargo.',
+    datos: [['Motor', '4 cilindros, longitudinal'], ['Cilindrada', '1108 cm³'], ['Potencia', '34 CV a 4000 r/min'], ['Longitud', '3668 mm'], ['Batalla', '2401 mm a la izquierda, 2449 a la derecha'], ['Peso', '720 kg']] },
+  supra: { marca: 'Toyota', modelo: 'Supra RZ', anio: '1993', w: 229, ruta: 'toyota-supra-rz',
+    texto: 'Plano técnico del Supra RZ de 1993, cuarta generación (JZA80), dibujado a pluma por encargo.',
+    datos: [['Motor', '2JZ-GTE, 6 cilindros en línea, dos turbos'], ['Cilindrada', '2997 cm³'], ['Potencia', '280 CV a 5600 r/min'], ['Longitud', '4520 mm'], ['Batalla', '2550 mm'], ['Peso', '1490 kg']] },
+  gti: { marca: 'Volkswagen', modelo: 'Golf GTI Mk1', anio: '1976', w: 185.5, ruta: 'volkswagen-golf-gti-mk1',
+    texto: 'Plano técnico del primer Golf GTI, de 1976 y tres puertas, dibujado a pluma por encargo.',
+    datos: [['Motor', '4 cilindros, transversal, inyección'], ['Cilindrada', '1588 cm³'], ['Potencia', '110 CV a 6100 r/min'], ['Longitud', '3725 mm'], ['Batalla', '2400 mm'], ['Cambio', 'Manual de 4 velocidades']] }
 };
-export const ORDEN = ['gt3', 'delta', '850', 'golf', '127', 's60r'];
+// Orden en la balda: de seis en seis en pantalla ancha, una fila seguida en móvil
+export const ORDEN = ['gt3', 'f40', 'delta', 'm3', 'countach', 'supra', 'gti', '127', 'r4', '850', 'golf', 's60r'];
 export const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
 export const nombre = (k) => `${COCHES[k].marca} ${COCHES[k].modelo}`;
 /** La tira de coches sobre la balda. En /coches/ el clic elige (web.js); en las páginas de modelo, los enlaces llevan a los otros. */

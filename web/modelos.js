@@ -56,7 +56,7 @@ ${elige}
 ${fotos}${parte(html, 'visor')}
 ${pedir}
 <section class="elige-coche otros"><div class="tira-cab"><h2>Otros coches</h2></div>
-<nav class="coches" style="--n: ${ORDEN.length - 1}" aria-label="Otros coches">${balda(RAIZ, ORDEN.filter((x) => x !== k))}</nav></section>
+<nav class="coches" aria-label="Otros coches">${balda(RAIZ, ORDEN.filter((x) => x !== k))}</nav></section>
 </main>
 ${parte(html, 'pie')}
 </div>
