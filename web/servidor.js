@@ -13,7 +13,7 @@ const WEBSTATS = process.env.WEBSTATS_URL || 'http://127.0.0.1:3400';
 const DOMINIO = process.env.DOMINIO || 'drawnbypen.com';
 const RAIZ = '/coches'; // la misma carpeta que «base» en vite.config.js
 const EVENTOS = {
-  open: ['ref', 'utm_source', 'utm_medium', 'utm_campaign'], tiempo: ['segundos'], elige: ['campo', 'valor'], filtra: ['campo', 'valor'], amplia: ['que', 'valor'],
+  open: ['idioma', 'ref', 'utm_source', 'utm_medium', 'utm_campaign'], tiempo: ['segundos'], elige: ['campo', 'valor'], filtra: ['campo', 'valor'], amplia: ['que', 'valor'],
   video: ['accion'], pedir_este: ['coche', 'formato', 'papel', 'marco'], pedido: ['coche', 'formato', 'papel', 'marco', 'tamano', 'matricula', 'regalo', 'via']
 };
 const POR_MINUTO = 600; // tope entre todos, para que nadie pueda llenar la base de datos

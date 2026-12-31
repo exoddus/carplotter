@@ -2,9 +2,10 @@
 // Coche nuevo: una entrada aquí y, en public/img/, sus láminas (<clave>_1..6.svg y <clave>_lat.svg) y su imagen para
 // compartir (og-<clave>.jpg, con herramientas/og.mjs).
 // w: ancho del dibujo en mm a escala 1:20, para que guarden su tamaño real entre ellos. ruta: /coches/<ruta>/, no la cambies.
+// Los textos están en castellano; sus traducciones, en src/textos/. t es el traductor (idioma.js).
 // texto y datos: salen de la ficha técnica del propio plano. fotos: fotos reales de ese cuadro, si las hay.
 // Título y texto junto a la ficha del pedido: con un coche de los de la web y con otro. El segundo es el que trae index.html.
-export const PIDE = (k) => k ? [`Pide tu ${nombre(k)}`, 'Si el tuyo es de otra versión o de otro año, dímelo y lo dibujo.'] : ['¿No está el que buscas?', 'Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.'];
+export const PIDE = (t, k) => k ? [t('Pide tu {coche}', { coche: nombre(k) }), t('Si el tuyo es de otra versión o de otro año, dímelo y lo dibujo.')] : [t('¿No está el que buscas?'), t('Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.')];
 export const COCHES = {
   gt3: { marca: 'Porsche', modelo: '911 GT3 RS', anio: '2022', w: 231.1, ruta: 'porsche-911-gt3-rs',
     texto: 'Plano técnico del 911 GT3 RS de 2022, generación 992, dibujado a pluma por encargo.',
@@ -49,13 +50,14 @@ export const COCHES = {
 export const ORDEN = ['gt3', 'f40', 'delta', 'm3', 'countach', 'supra', 'gti', '127', 'r4', '850', 'golf', 's60r'];
 export const V = '?v=2'; // súbelo al cambiar las láminas: el navegador las guarda una hora
 export const nombre = (k) => `${COCHES[k].marca} ${COCHES[k].modelo}`;
-/** La tira de coches sobre la balda. En /coches/ el clic elige (web.js); en las páginas de modelo, los enlaces llevan a los otros. */
-export const balda = (raiz, claves = ORDEN) => claves.map((k) => `<a href="${raiz}${COCHES[k].ruta}/" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="${raiz}img/${k}_lat.svg${V}" alt="" loading="lazy"></i><span>${nombre(k)}</span></a>`).join('');
+/** La tira de coches sobre la balda. En /coches/ el clic elige (web.js); en las páginas de modelo, los enlaces llevan a los otros.
+ * raiz: donde están las imágenes; casa: la portada en el idioma de la página. */
+export const balda = (raiz, claves = ORDEN, casa = raiz) => claves.map((k) => `<a href="${casa}${COCHES[k].ruta}/" data-coche="${k}"><i style="--w: ${(COCHES[k].w / 2.5).toFixed(1)}%"><img src="${raiz}img/${k}_lat.svg${V}" alt="" loading="lazy"></i><span>${nombre(k)}</span></a>`).join('');
 export const EPOCA = (anio) => anio < 1980 ? 'cla' : anio < 2000 ? 'ochenta' : 'mod';
 const ancho = (k) => `${(COCHES[k].w / 2.4).toFixed(1)}%`; // la silueta a escala: 240 mm llenan la ficha
 export const silueta = (raiz, k) => `<img src="${raiz}img/${k}_lat.svg${V}" alt="" loading="lazy" style="width: ${ancho(k)}">`;
 /** La fila de fichas de /coches/: el clic elige (web.js), con época y marca para los filtros. */
-export const fichas = (raiz, claves = ORDEN) => claves.map((k) => { const c = COCHES[k]; return `<a href="${raiz}${c.ruta}/" data-coche="${k}" data-epoca="${EPOCA(c.anio)}" data-marca="${c.marca}"><i>${silueta(raiz, k)}</i><span>${c.marca} · ${c.anio}</span><b>${c.modelo}</b></a>`; }).join('');
+export const fichas = (raiz, claves = ORDEN, casa = raiz) => claves.map((k) => { const c = COCHES[k]; return `<a href="${casa}${c.ruta}/" data-coche="${k}" data-epoca="${EPOCA(c.anio)}" data-marca="${c.marca}"><i>${silueta(raiz, k)}</i><span>${c.marca} · ${c.anio}</span><b>${c.modelo}</b></a>`; }).join('');
 export const FORMATOS = [
   ['Perfil', 'El coche de lado y nada más.'], ['Perfil con medidas', 'De lado, con cotas y cuatro datos del motor.'], ['Desde arriba', 'La planta, en vertical.'],
   ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
@@ -65,4 +67,11 @@ export const FORMATOS = [
 // Dónde escribe la matrícula herramientas/laminas.py en cada formato: x, y (línea base), tamaño en mm, alineación y si es el campo del cajetín
 export const MATRICULA = [[375, 217, 6, 'end'], [30, 273, 5.2, 'start'], [148.5, 397, 6, 'middle'], [252, 385, 7, 'end'], [301.5, 265.6, 2.7, 'start', true], [260.5, 385, 5.5, 'end']];
 export const PARED = [['delta', 4, 1], ['gt3', 0, 0], ['850', 2, 0], ['golf', 5, 1]];
-export const pared = (raiz) => PARED.map(([k, f, a], i) => `<button type="button" data-obra class="marco${a ? ' az' : ''}"><img src="${raiz}img/pared-${k}_${f + 1}.webp" alt="Plano de un ${nombre(k)}, ${FORMATOS[f][0].toLowerCase()}"${i ? '' : ' fetchpriority="high"'}></button>`).join('');
+/** Nombre de una lámina, para el texto alternativo. */
+export const titulo = (t, k, f) => t('Plano de un {coche}, {formato}', { coche: nombre(k), formato: t(FORMATOS[f][0]).toLowerCase() });
+export const pared = (raiz, t) => PARED.map(([k, f, a], i) => `<button type="button" data-obra class="marco${a ? ' az' : ''}"><img src="${raiz}img/pared-${k}_${f + 1}.webp" alt="${titulo(t, k, f)}"${i ? '' : ' fetchpriority="high"'}></button>`).join('');
+/** Un dato de la ficha técnica: las medidas valen igual en todos los idiomas. */
+export const dato = (t, v) => {
+  const p = v.match(/^(\d+) CV a (\d+) r\/min$/);
+  return p ? t('{cv} CV a {rpm} r/min', { cv: p[1], rpm: p[2] }) : /^\d+ (mm|kg|cm³|km\/h)$/.test(v) ? v : t(v);
+};
