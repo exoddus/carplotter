@@ -132,3 +132,4 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 @media(min-width:821px){.final .ficha{justify-self:end;width:100%}}
 .idiomas{display:flex;align-items:center;gap:4px;color:var(--gris)}.idiomas a{color:inherit;padding-inline:4px}.cab .idiomas [aria-current],.pie .idiomas [aria-current]{color:var(--ink);text-decoration:none}.cab nav .idiomas{align-self:center}.pie .idiomas{margin-left:-4px;margin-top:6px}
 @media(max-width:820px){.cab nav .idiomas{align-self:start;margin-left:-4px}}
+.s p.datos-uso{font-size:13px;color:var(--gris);margin:0}

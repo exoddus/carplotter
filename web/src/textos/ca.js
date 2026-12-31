@@ -183,5 +183,7 @@ export default {
   'Plano técnico del Renault 4 GTL de cinco puertas, de 1984, dibujado a pluma por encargo.': 'Plànol tècnic del Renault 4 GTL de cinc portes, de 1984, dibuixat a ploma per encàrrec.',
   'Plano técnico del 850 T-5R familiar de 1995, dibujado a pluma por encargo.': 'Plànol tècnic del 850 T-5R familiar de 1995, dibuixat a ploma per encàrrec.',
   'Plano técnico del Golf R32 Mk4 de tres puertas, de 2002, dibujado a pluma por encargo.': 'Plànol tècnic del Golf R32 Mk4 de tres portes, de 2002, dibuixat a ploma per encàrrec.',
-  'Plano técnico del S60 R de 2004, dibujado a pluma por encargo.': 'Plànol tècnic de l’S60 R de 2004, dibuixat a ploma per encàrrec.'
+  'Plano técnico del S60 R de 2004, dibujado a pluma por encargo.': 'Plànol tècnic de l’S60 R de 2004, dibuixat a ploma per encàrrec.',
+  'Tu pedido queda guardado: si no consigues enviarlo, te escribo yo.': 'La teva comanda queda desada: si no la pots enviar, t’escric jo.',
+  'Guardo lo que escribes aquí solo para contestarte.': 'Deso el que escrius aquí només per respondre’t.'
 };

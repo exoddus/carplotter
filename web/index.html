@@ -96,7 +96,7 @@
 <!--pedir--><section id="pedir" class="final">
 <div class="pregunta"><h2 id="pregunta-titulo">¿No está el que buscas?</h2><p id="pregunta-texto">Dime qué coche es y lo dibujo. Si no sabes la versión exacta, mándame una foto y lo vemos.</p>
 <div id="hueco" class="marco hueco"><img id="hueco-plano" alt="" hidden><p id="hueco-texto" style="font-size: clamp(22px, 2.6vw, 36px); line-height: 1.15; font-weight: 500; overflow-wrap: anywhere"><span id="hueco-coche">El coche que quieras</span><br><span id="hueco-anio" style="opacity: .75"></span></p><span class="sobre" aria-hidden="true"><span id="hueco-matricula" class="matricula" hidden></span></span></div></div>
-<form id="ficha" class="ficha">
+<form id="ficha" class="ficha" novalidate>
 <div class="par gordo"><label for="marca">Marca<input id="marca" name="marca"></label><label for="modelo">Modelo<input id="modelo" name="modelo"></label></div>
 <div class="par"><label for="version">Versión<input id="version" name="version"></label><label for="anio">Año<input id="anio" name="anio" inputmode="numeric"></label>
 <label for="formato">Formato<select id="formato" name="formato"><option value="0">Perfil</option><option value="1">Perfil con medidas</option><option value="2">Desde arriba</option><option value="3">Delante y detrás</option><option value="4">Plano completo</option><option value="5">La rueda</option></select></label>
@@ -112,6 +112,7 @@
 <p style="color: #111214"><span id="resumen">A3 con marco negro</span>. Llega en 3–5 días laborables.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><button class="negro" type="submit" value="whatsapp">Pedirlo por WhatsApp</button><button class="enlace" type="submit" value="correo">O por correo</button></div>
 <p role="status" id="aviso"></p>
+<p class="datos-uso">Guardo lo que escribes aquí solo para contestarte. <a href="/privacidad" target="_blank" rel="noopener">Privacidad</a></p>
 </form>
 </section><!--/pedir-->
 </main>
