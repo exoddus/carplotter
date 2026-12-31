@@ -139,7 +139,7 @@ export default {
   'De lado, con cotas y cuatro datos del motor.': 'From the side, with dimensions and a few engine figures.',
   'La planta, en vertical.': 'The top view, in portrait format.',
   'Las dos caras, una sobre otra.': 'Both ends, one above the other.',
-  'Cuatro vistas, cotas y ficha técnica.': 'Four views, dimensions and spec sheet.',
+  'Todas las vistas, cotas y ficha técnica.': 'Every view, dimensions and spec sheet.',
   'La llanta en grande y el coche en pequeño.': 'The wheel large and the car small.',
   'Idioma': 'Language',
   'Cuadro del {coche}: plano técnico dibujado a pluma': '{coche} wall art: technical drawing in pen and ink',

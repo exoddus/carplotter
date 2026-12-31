@@ -72,7 +72,7 @@ export const silueta = (raiz, k) => `<img src="${raiz}img/${k}_lat.svg${V}" alt=
 export const fichas = (raiz, claves = ORDEN, casa = raiz) => claves.map((k) => { const c = COCHES[k]; return `<a href="${casa}${c.ruta}/" data-coche="${k}" data-epoca="${EPOCA(c.anio)}" data-marca="${c.marca}"><i>${silueta(raiz, k)}</i><span>${c.marca} · ${c.anio}</span><b>${c.modelo}</b></a>`; }).join('');
 export const FORMATOS = [
   ['Perfil', 'El coche de lado y nada más.'], ['Perfil con medidas', 'De lado, con cotas y cuatro datos del motor.'], ['Desde arriba', 'La planta, en vertical.'],
-  ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Cuatro vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
+  ['Delante y detrás', 'Las dos caras, una sobre otra.'], ['Plano completo', 'Todas las vistas, cotas y ficha técnica.'], ['La rueda', 'La llanta en grande y el coche en pequeño.']
 ];
 // Los cuadros de la pared: coche, formato, papel azul. El hueco es fijo: uno grande, uno apaisado y dos verticales.
 // Se ven como imagen (public/img/pared-<clave>_<n>.webp, trazo negro sobre transparente) porque el vector tarda en pintarse; al ampliar se abre el vector.

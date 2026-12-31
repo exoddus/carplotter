@@ -139,7 +139,7 @@ export default {
   'De lado, con cotas y cuatro datos del motor.': 'De costat, amb cotes i quatre dades del motor.',
   'La planta, en vertical.': 'La planta, en vertical.',
   'Las dos caras, una sobre otra.': 'Les dues cares, una sobre l’altra.',
-  'Cuatro vistas, cotas y ficha técnica.': 'Quatre vistes, cotes i fitxa tècnica.',
+  'Todas las vistas, cotas y ficha técnica.': 'Totes les vistes, cotes i fitxa tècnica.',
   'La llanta en grande y el coche en pequeño.': 'La llanta en gran i el cotxe en petit.',
   'Idioma': 'Idioma',
   'Cuadro del {coche}: plano técnico dibujado a pluma': 'Quadre d’un {coche}: plànol tècnic dibuixat a ploma',
