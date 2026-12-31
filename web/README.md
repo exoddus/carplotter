@@ -37,6 +37,7 @@ incluyen nada de lo que se escribe en la ficha.
 - **Marco:** negro, madera oscura, madera clara o sin marco (`MARCOS`).
 - **Configurador en móvil (hasta 820 px):** el cuadro, «Pedir», los diseños, el papel y el marco tienen que caber en una pantalla sin hacer scroll, también a 375 × 553. `--h` reserva el mismo alto para cuadros verticales y apaisados, para que nada salte.
 - **Pedido:** junto a la ficha se ve el cuadro elegido; si la marca y el modelo no son de un coche de `COCHES`, sale el marco con lo escrito (`pintaHueco` en `src/web.js`).
+- **Copia del pedido:** al pulsar WhatsApp o correo, `guarda` (`src/web.js`) deja lo escrito en `POST /api/solicitudes`, que es del estudio (`drawnbypen-studio`), y se consulta en su administración. Sin el estudio delante, el pedido funciona igual pero sin copia.
 - **Precios:** la web no los enseña; se dan al contestar el pedido.
 - **Buscadores:** título, descripción, canonical y datos estructurados en `index.html`. El sitemap propio (`/coches/sitemap.xml`) se anuncia en el `robots.txt` del estudio.
 

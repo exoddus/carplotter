@@ -1,5 +1,5 @@
 import { COCHES, FORMATOS, MATRICULA, ORDEN, PARED, PIDE, V, nombre, silueta, titulo } from './coches.js';
-import { t } from './textos.js';
+import { LANG, t } from './textos.js';
 import { track } from './uso.js';
 
 const VERTICAL = [2, 3, 5];
@@ -226,7 +226,22 @@ visor.addEventListener('keydown', (e) => {
 $('[data-cierra]').addEventListener('click', () => visor.close());
 visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(); });
 
-// Pedido: no hay servidor; abre WhatsApp o el correo con todo escrito y lo envía la persona
+// Pedido: abre WhatsApp o el correo con todo escrito y lo envía la persona. Antes deja una copia en la administración del
+// estudio (POST /api/solicitudes, que es de esa otra aplicación), por si el mensaje no llega a salir.
+let clave = '', claveDe = ''; // una por coche: pulsar dos veces, o los dos botones, actualiza la misma solicitud
+async function guarda(via) {
+  const datos = Object.fromEntries(['marca', 'modelo', 'version', 'anio', 'tamano', 'matricula', 'nota', 'notas', 'nombre', 'contacto'].map((n) => [n, campos[n].value.trim()]));
+  if (!campos.regalo.checked) delete datos.nota;
+  const de = `${datos.marca} ${datos.modelo}`;
+  if (!clave || de !== claveDe) { clave = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); claveDe = de; }
+  // Como en los eventos de uso, lo elegido va en castellano
+  const marco = { negro: 'negro', oscura: 'madera oscura', clara: 'madera clara', sin: 'sin marco' }[sel.marco];
+  try {
+    const r = await fetch('/api/solicitudes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ ...datos, key: clave, via, lang: LANG, formato: FORMATOS[sel.formato][0], papel: PAPELES[sel.papel], marco, regalo: campos.regalo.checked }) });
+    return r.ok;
+  } catch { return false; }
+}
 $('#ficha').addEventListener('input', (e) => {
   if (e.target.name === 'formato') { sel.formato = +e.target.value; elige('formato'); } else if (e.target.name === 'papel') { sel.papel = e.target.value; elige('papel'); } else if (e.target.name === 'marco') { sel.marco = e.target.value; elige('marco'); } else if (e.target.name === 'matricula') pinta(); else pintaHueco();
 });
@@ -238,16 +253,21 @@ function mensaje() {
   return t('Hola, quiero pedir un plano.') + '\n\n' + l.filter((x) => x[1]).map((x) => x.join(': ')).join('\n');
 }
 $('#ficha').addEventListener('submit', (e) => {
-  e.preventDefault(); const texto = encodeURIComponent(mensaje());
+  e.preventDefault(); const correo = e.submitter?.value === 'correo';
+  // Por correo hace falta el contacto: si no llega a salir, es la única forma de contestar. Por WhatsApp se puede dejar vacío
+  campos.contacto.required = correo;
+  if (!$('#ficha').reportValidity()) return;
+  const texto = encodeURIComponent(mensaje()), aviso = $('#aviso'), contacto = campos.contacto.value.trim();
+  guarda(correo ? 'correo' : 'whatsapp').then((si) => { if (si && contacto) aviso.append(' ' + t('Tu pedido queda guardado: si no consigues enviarlo, te escribo yo.')); });
   // Del coche solo se cuenta si es uno de los de la web; lo escrito a mano se queda en la ficha
   const suyo = deLaWeb();
-  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, matricula: campos.matricula.value.trim() ? 'sí' : 'no', regalo: campos.regalo.checked ? 'sí' : 'no', via: e.submitter?.value === 'correo' ? 'correo' : 'whatsapp' });
-  if (e.submitter?.value === 'correo') {
+  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, matricula: campos.matricula.value.trim() ? 'sí' : 'no', regalo: campos.regalo.checked ? 'sí' : 'no', via: correo ? 'correo' : 'whatsapp' });
+  if (correo) {
     location.href = `mailto:hello@drawnbypen.com?subject=${encodeURIComponent(t('Quiero un plano'))}&body=${texto}`;
-    $('#aviso').textContent = t('Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.');
+    aviso.textContent = t('Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.');
   } else {
     open(`https://wa.me/34614700294?text=${texto}`, '_blank', 'noopener');
-    $('#aviso').textContent = t('Se abre WhatsApp con el pedido escrito. Envíalo y mándame ahí las fotos si tienes.');
+    aviso.textContent = t('Se abre WhatsApp con el pedido escrito. Envíalo y mándame ahí las fotos si tienes.');
   }
 });
 pinta();

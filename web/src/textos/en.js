@@ -185,5 +185,7 @@ export default {
   'Plano técnico del Golf R32 Mk4 de tres puertas, de 2002, dibujado a pluma por encargo.': 'Technical drawing of the 2002 three-door Golf R32 Mk4, drawn in pen and ink to order.',
   'Plano técnico del S60 R de 2004, dibujado a pluma por encargo.': 'Technical drawing of the 2004 S60 R, drawn in pen and ink to order.',
   '20 €': '€20',
-  '40 €': '€40'
+  '40 €': '€40',
+  'Tu pedido queda guardado: si no consigues enviarlo, te escribo yo.': 'Your order is saved: if you can’t send it, I’ll write to you.',
+  'Guardo lo que escribes aquí solo para contestarte.': 'I keep what you write here only to reply to you.'
 };
