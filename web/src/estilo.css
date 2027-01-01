@@ -133,3 +133,4 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 .idiomas{display:flex;align-items:center;gap:4px;color:var(--gris)}.idiomas a{color:inherit;padding-inline:4px}.cab .idiomas [aria-current],.pie .idiomas [aria-current]{color:var(--ink);text-decoration:none}.cab nav .idiomas{align-self:center}.pie .idiomas{margin-left:-4px;margin-top:6px}
 @media(max-width:820px){.cab nav .idiomas{align-self:start;margin-left:-4px}}
 .s p.datos-uso{font-size:13px;color:var(--gris);margin:0}
+.enviada{align-content:start;justify-items:start;gap:12px;outline:0}.enviada h3{font-size:clamp(24px,2.4vw,32px);font-weight:500;line-height:1.15;margin:0}.enviada b{overflow-wrap:anywhere}#enviar:disabled{opacity:.6}

@@ -226,8 +226,8 @@ visor.addEventListener('keydown', (e) => {
 $('[data-cierra]').addEventListener('click', () => visor.close());
 visor.addEventListener('close', () => { zoom(false); piezas[pieza].origen.focus(); });
 
-// Pedido: abre WhatsApp o el correo con todo escrito y lo envía la persona. Antes deja una copia en la administración del
-// estudio (POST /api/solicitudes, que es de esa otra aplicación), por si el mensaje no llega a salir.
+// Pedido: la solicitud se guarda en la administración del estudio (POST /api/solicitudes, que es de esa otra aplicación),
+// que avisa por Telegram. Quien prefiera WhatsApp lo abre con todo escrito, y también queda la copia.
 let clave = '', claveDe = ''; // una por coche: pulsar dos veces, o los dos botones, actualiza la misma solicitud
 async function guarda(via) {
   const datos = Object.fromEntries(['marca', 'modelo', 'version', 'anio', 'tamano', 'matricula', 'nota', 'notas', 'nombre', 'contacto'].map((n) => [n, campos[n].value.trim()]));
@@ -237,7 +237,7 @@ async function guarda(via) {
   // Como en los eventos de uso, lo elegido va en castellano
   const marco = { negro: 'negro', oscura: 'madera oscura', clara: 'madera clara', sin: 'sin marco' }[sel.marco];
   try {
-    const r = await fetch('/api/solicitudes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    const r = await fetch('/api/solicitudes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ ...datos, key: clave, via, lang: LANG, formato: FORMATOS[sel.formato][0], papel: PAPELES[sel.papel], marco, regalo: campos.regalo.checked }) });
     return r.ok;
   } catch { return false; }
@@ -252,23 +252,31 @@ function mensaje() {
     [t('Comentarios'), v('notas')], [t('Nombre'), v('nombre')], [t('Contacto'), v('contacto')]];
   return t('Hola, quiero pedir un plano.') + '\n\n' + l.filter((x) => x[1]).map((x) => x.join(': ')).join('\n');
 }
-$('#ficha').addEventListener('submit', (e) => {
-  e.preventDefault(); const correo = e.submitter?.value === 'correo';
-  // Por correo hace falta el contacto: si no llega a salir, es la única forma de contestar. Por WhatsApp se puede dejar vacío
-  campos.contacto.required = correo;
-  if (!$('#ficha').reportValidity()) return;
-  const texto = encodeURIComponent(mensaje()), aviso = $('#aviso'), contacto = campos.contacto.value.trim();
-  guarda(correo ? 'correo' : 'whatsapp').then((si) => { if (si && contacto) aviso.append(' ' + t('Tu pedido queda guardado: si no consigues enviarlo, te escribo yo.')); });
+// Sin un teléfono o un correo no hay forma de contestar. Por WhatsApp se puede dejar vacío: contestan ahí
+const sirve = (v) => /\S+@\S+\.\S+/.test(v) || v.replace(/\D/g, '').length >= 9;
+campos.contacto.addEventListener('input', () => campos.contacto.setCustomValidity(''));
+const ficha = $('#ficha'), enviada = $('#enviada'), aviso = $('#aviso'), enviar = $('#enviar');
+ficha.addEventListener('submit', async (e) => {
+  e.preventDefault(); if (enviar.disabled) return;
+  const porWhatsapp = e.submitter?.value === 'whatsapp', contacto = campos.contacto.value.trim();
+  campos.contacto.setCustomValidity(porWhatsapp || sirve(contacto) ? '' : t('Escribe un teléfono o un correo para poder contestarte.'));
+  if (!ficha.reportValidity()) return;
   // Del coche solo se cuenta si es uno de los de la web; lo escrito a mano se queda en la ficha
-  const suyo = deLaWeb();
-  track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, matricula: campos.matricula.value.trim() ? 'sí' : 'no', regalo: campos.regalo.checked ? 'sí' : 'no', via: correo ? 'correo' : 'whatsapp' });
-  if (correo) {
-    location.href = `mailto:hello@drawnbypen.com?subject=${encodeURIComponent(t('Quiero un plano'))}&body=${texto}`;
-    aviso.textContent = t('Se abre tu correo con el pedido escrito. Añade las fotos si tienes y envíalo.');
-  } else {
-    open(`https://wa.me/34614700294?text=${texto}`, '_blank', 'noopener');
+  const suyo = deLaWeb(), cuenta = (via) => track('pedido', { ...elegido(), coche: suyo ? nombre(suyo) : 'otro', tamano: campos.tamano.value, matricula: campos.matricula.value.trim() ? 'sí' : 'no', regalo: campos.regalo.checked ? 'sí' : 'no', via });
+  if (porWhatsapp) {
+    guarda('whatsapp'); cuenta('whatsapp');
+    open(`https://wa.me/34614700294?text=${encodeURIComponent(mensaje())}`, '_blank', 'noopener');
     aviso.textContent = t('Se abre WhatsApp con el pedido escrito. Envíalo y mándame ahí las fotos si tienes.');
+    return;
   }
+  enviar.disabled = true; aviso.textContent = t('Enviando…');
+  const bien = await guarda('formulario');
+  enviar.disabled = false; aviso.textContent = '';
+  if (!bien) { aviso.textContent = t('No se ha podido enviar. Prueba otra vez o escríbeme por WhatsApp.'); return; }
+  cuenta('formulario'); clave = '';
+  $('#enviada-contacto').textContent = contacto;
+  ficha.hidden = true; enviada.hidden = false; enviada.focus();
 });
+$('#otra').addEventListener('click', () => { enviada.hidden = true; ficha.hidden = false; campos.marca.focus(); });
 pinta();
 if (MODELO) rellena();
